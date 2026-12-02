@@ -55,4 +55,4 @@ def shipment_summary(request):
         "daily_stats": daily_stats,
         "customer_stats": customer_stats,
     }
-    return render(request, "shipment/shipment_summary.html", context)
+    return render(request, "mis/shipment/shipment_summary.html", context)

@@ -91,6 +91,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # 모든 화면 로그인 필수. 예외는 view 에 @login_not_required (LoginView 는 기본 예외)
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -101,7 +103,7 @@ TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         # 필요 시 템플릿 디렉토리 추가: BASE_DIR / "templates"
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -172,6 +174,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 # 사용자/기본 설정
 # ─────────────────────────────────────────────────────────
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+LOGIN_URL = "login"                 # core.urls 의 로그인 화면 (기본값 /accounts/login/ 은 없음)
 LOGIN_REDIRECT_URL = "/dashboard/"
 AUTH_USER_MODEL = "userinfo.CustomUser"
 

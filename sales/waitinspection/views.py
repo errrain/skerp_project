@@ -3,8 +3,11 @@
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
+from django.db.models import Q
+
+from core.utils import paginate
 from production.models import WorkOrder
-from quality.inspections.models import OutgoingStatus
+from quality.models import OutgoingStatus
 from quality.outgoing.views import DEFAULT_BOX_SIZE  # 같은 기준 박스수 사용
 
 
@@ -25,6 +28,12 @@ def waitinspection_list(request):
         .select_related("product", "customer", "outgoing_inspection")
         .order_by("planned_start", "created_at", "id")
     )
+    q = (request.GET.get("q") or "").strip()
+    if q:
+        orders_qs = orders_qs.filter(
+            Q(work_lot__icontains=q) | Q(product__name__icontains=q)
+            | Q(product__part_number__icontains=q) | Q(customer__name__icontains=q)
+        )
 
     orders = list(orders_qs)
 
@@ -71,8 +80,10 @@ def waitinspection_list(request):
         if insp is None or insp.status != OutgoingStatus.DONE:
             pending_orders.append(o)
 
+    page_obj = paginate(request, pending_orders)
     ctx = {
-        "orders": pending_orders,
-        # 날짜 네비게이션은 이 화면에선 안 쓰므로 안 넘김
+        "orders": page_obj,
+        "page_obj": page_obj,
+        "q": q,
     }
-    return render(request, "waitinspection/waitinspection_list.html", ctx)
+    return render(request, "sales/waitinspection/waitinspection_list.html", ctx)

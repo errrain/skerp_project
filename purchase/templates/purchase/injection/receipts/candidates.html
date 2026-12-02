@@ -129,15 +129,5 @@
   {% csrf_token %}
 </form>
 
-<script>
-(function(){
-  var chkAll = document.getElementById('chk-all');
-  if(chkAll){
-    chkAll.addEventListener('change', function(){
-      document.querySelectorAll('input[name="detail_ids"]:not(:disabled)')
-        .forEach(function(el){ el.checked = chkAll.checked; });
-    });
-  }
-})();
-</script>
+<script src="{% static 'purchase/js/injection/receipts/candidates.js' %}"></script>
 {% endblock %}

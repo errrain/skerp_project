@@ -27,7 +27,7 @@ from django.views.decorators.http import require_http_methods
 from injectionorder.models import InjectionOrder, FlowStatus
 
 # 검사 헤더 + 라인
-from .inspections.models import (
+from .models import (
     IncomingInspection,
     IncomingInspectionDetail,
     QCStatus,

@@ -123,6 +123,7 @@ def process_edit(request, pk):
 
 
 @login_required
+@require_POST
 def process_delete(request, pk):
     process = get_object_or_404(Process, pk=pk)
     process.delete()
@@ -139,6 +140,7 @@ def process_file_update(request, process_id, file_id):
 
 
 @login_required
+@require_POST
 def process_file_delete(request, process_id, file_id):
     file = get_object_or_404(ProcessFile, pk=file_id, process_id=process_id)
     file.delete()

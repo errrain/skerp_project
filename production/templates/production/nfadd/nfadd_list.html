@@ -2,8 +2,8 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3" style="font-size: 0.9rem;">
-    <h4 class="mb-0">비철 투입일지</h4>
+<div class="page-head">
+    <h5>비철 투입일지</h5>
     <div>
         {# 기본 신규등록 버튼 (공정 선택 안 한 상태) #}
         <a href="{% url 'production:nfadd:nfadd_create' %}" class="btn btn-sm btn-primary">
@@ -13,12 +13,15 @@
 </div>
 
 {# ---------------- 필터 영역 ---------------- #}
-<div class="card mb-3" style="font-size: 0.85rem;">
-    <div class="card-body py-2">
-        <form method="get" class="row g-2 align-items-center mb-0">
-            <div class="col-md-4">
-                <label class="form-label mb-1">공정</label>
-                <select name="process" class="form-select form-select-sm">
+<form method="get" class="erp-search">
+            <div class="es-item">
+                <label class="es-label" for="f_work_date">투입일자</label>
+                <input id="f_work_date" type="date" name="work_date" value="{{ work_date }}"
+                       class="form-control form-control-sm es-date">
+            </div>
+            <div class="es-item">
+                <label class="es-label" for="f_process">공정</label>
+                <select id="f_process" name="process" class="form-select form-select-sm es-select">
                     <option value="">전체</option>
                     {% for p in processes %}
                         <option value="{{ p.id }}"
@@ -28,30 +31,16 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-3">
-                <label class="form-label mb-1">비철 투입 일자</label>
-                <input type="date"
-                       name="work_date"
-                       value="{{ work_date }}"
-                       class="form-control form-control-sm">
-            </div>
-            <div class="col-md-3 d-flex align-items-end">
-                <button type="submit" class="btn btn-sm btn-outline-primary me-1">
-                    검색
-                </button>
-                <a href="{% url 'production:nfadd:nfadd_list' %}" class="btn btn-sm btn-outline-secondary">
-                    초기화
-                </a>
-            </div>
-        </form>
-    </div>
-</div>
+            {% url 'production:nfadd:nfadd_list' as reset_url %}
+            {% include "partials/_search_actions.html" with reset_url=reset_url %}
+</form>
 
 {# ---------------- 목록 테이블 ---------------- #}
 <div class="card" style="font-size: 0.85rem;">
     <div class="card-body p-2">
-        <table class="table table-sm table-bordered align-middle mb-0">
-            <thead class="table-light">
+        <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+            <thead>
                 <tr class="text-center">
                     <th style="width: 60px;">No</th>
                     <th style="width: 200px;">공정</th>
@@ -93,44 +82,11 @@
                 {% endfor %}
             </tbody>
         </table>
+</div>
 
         {# 페이지네이션 #}
         {% if page_obj.has_other_pages %}
-            <nav class="mt-2">
-                <ul class="pagination pagination-sm mb-0 justify-content-center">
-                    {% if page_obj.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link"
-                               href="?page={{ page_obj.previous_page_number }}{% if selected_process_id %}&process={{ selected_process_id }}{% endif %}{% if work_date %}&work_date={{ work_date }}{% endif %}">
-                                이전
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled">
-                            <span class="page-link">이전</span>
-                        </li>
-                    {% endif %}
-
-                    <li class="page-item disabled">
-                        <span class="page-link">
-                            {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
-                        </span>
-                    </li>
-
-                    {% if page_obj.has_next %}
-                        <li class="page-item">
-                            <a class="page-link"
-                               href="?page={{ page_obj.next_page_number }}{% if selected_process_id %}&process={{ selected_process_id }}{% endif %}{% if work_date %}&work_date={{ work_date }}{% endif %}">
-                                다음
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled">
-                            <span class="page-link">다음</span>
-                        </li>
-                    {% endif %}
-                </ul>
-            </nav>
+            {% include "partials/_pagination.html" %}
         {% endif %}
     </div>
 </div>

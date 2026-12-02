@@ -1,3 +1,4 @@
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
 from .models import QualityGroup, QualityItem
@@ -55,6 +56,7 @@ def group_edit(request, pk):
 
 
 ### 📌 검사구분 삭제
+@require_POST
 def group_delete(request, pk):
     group = get_object_or_404(QualityGroup, pk=pk)
     group.delete()
@@ -120,6 +122,7 @@ def item_edit(request, pk):
 
 
 ### 📌 검사항목 삭제
+@require_POST
 def item_delete(request, pk):
     item = get_object_or_404(QualityItem, pk=pk)
     item.delete()

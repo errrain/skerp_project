@@ -1,0 +1,7 @@
+/* quality/templates/quality/outgoing/outgoing_form.html 에서 분리 */
+  .card-slim{border:1px solid #333}
+  .muted{color:#6c757d}
+  .chip{
+    display:inline-block;border:1px solid #bbb;border-radius:6px;
+    padding:.2rem .45rem;font-size:.8rem;margin-right:.25rem;background:#fff
+  }

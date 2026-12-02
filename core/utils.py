@@ -21,3 +21,9 @@ def check_permission(menu_code):
             return redirect('dashboard')  # 또는 권한 없음 페이지
         return _wrapped_view
     return decorator
+
+
+def paginate(request, object_list, per_page=20):
+    """목록 공통 페이징. 템플릿은 partials/_pagination.html 에 page_obj 로 넘긴다."""
+    from django.core.paginator import Paginator
+    return Paginator(object_list, per_page).get_page(request.GET.get("page"))

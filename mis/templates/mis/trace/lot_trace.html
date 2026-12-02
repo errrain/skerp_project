@@ -1,0 +1,45 @@
+{# mis/templates/trace/lot_trace.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'mis/css/trace/lot_trace.css' %}">
+
+<div class="page-head">
+  <h5>LOT 추적</h5>
+</div>
+
+<form id="lot-trace-form" class="erp-search">
+  <div class="es-item">
+    <label for="lot-input" class="es-label">LOT 번호</label>
+    <input type="text" id="lot-input" name="lot_no" value="{{ lot_no }}"
+           class="form-control form-control-sm" style="width:260px" autocomplete="off"
+           placeholder="예) SH20260210-001, C-20260210-01, JB20261201003">
+  </div>
+  <span class="small text-muted">OR · IN · IN-서브 · JB · C-LOT · SH 모두 입력 가능</span>
+  <div class="es-actions">
+    <button type="submit" class="btn btn-sm btn-primary" id="btn-trace">추적</button>
+  </div>
+</form>
+
+<div class="trace-legend">
+  <span style="--bg:#fff3cd;--c:#ffb300">발주(OR)</span>
+  <span style="--bg:#e3f2fd;--c:#1976d2">입고 헤더(IN)</span>
+  <span style="--bg:#e8f5e9;--c:#2e7d32">입고 서브(IN-SS)</span>
+  <span style="--bg:#ede7f6;--c:#673ab7">작업(JB)</span>
+  <span style="--bg:#fff8e1;--c:#f9a825">완성(C-LOT)</span>
+  <span style="--bg:#ffebee;--c:#d32f2f">출하(SH)</span>
+  <span style="--bg:#fff;--c:#000">굵은 테두리 = 기준 LOT</span>
+</div>
+
+<div id="trace-message" class="mb-2 small text-muted"></div>
+
+<div id="diagram-container" class="trace-box">
+  <div class="trace-empty">LOT 번호를 입력하고 추적 버튼을 눌러 주세요.</div>
+</div>
+
+<!-- Mermaid (버전 고정) -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>window.PAGE_CFG = Object.assign(window.PAGE_CFG || {}, { lotTraceApi: "{% url 'mis:lot_trace_api' %}" });</script>
+<script src="{% static 'mis/js/trace/lot_trace.js' %}"></script>
+{% endblock %}

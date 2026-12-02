@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+
+<div class="dash-head">
+  <div>
+    <h5>대시보드</h5>
+    <div class="sub">{{ user.full_name|default:user.username }}님, 환영합니다.{% if user.department %} · {{ user.department }}{% endif %}</div>
+  </div>
+  <div class="sub">{{ today|date:"Y-m-d (D)" }} 기준</div>
+</div>
+
+{# ── KPI 카드 ───────────────────────────────────────────── #}
+<div class="kpi-grid">
+  <a class="kpi sales" href="{% url 'sales:shipment_list' %}">
+    <div class="k-label">금일 출하</div>
+    <div class="k-value">{{ kpi.ship_today_qty|intcomma }}<small>EA</small></div>
+    <div class="k-meta">{{ kpi.ship_today_cnt }}건 · 이번 달 {{ kpi.ship_month_qty|intcomma }} EA</div>
+  </a>
+  <a class="kpi warn" href="{% url 'sales:order_list' %}">
+    <div class="k-label">납기 지연 / 임박</div>
+    <div class="k-value {% if kpi.overdue_cnt %}alert{% endif %}">{{ kpi.overdue_cnt }}<small>건 지연</small></div>
+    <div class="k-meta">{{ due_soon_days }}일 내 납기 {{ kpi.due_soon_cnt }}건</div>
+  </a>
+  <a class="kpi prod" href="{% url 'production:orders:order_list' %}">
+    <div class="k-label">작업지시</div>
+    <div class="k-value">{{ kpi.wo_running }}<small>진행중</small></div>
+    <div class="k-meta">대기 {{ kpi.wo_wait }}건 · 금일 완료 {{ kpi.wo_done_today_cnt }}건 ({{ kpi.wo_done_today_qty|intcomma }} EA)</div>
+  </a>
+  <a class="kpi qc" href="{% url 'quality:outgoing_list' %}">
+    <div class="k-label">검사 대기</div>
+    <div class="k-value">{{ kpi.out_pending }}<small>출하검사</small></div>
+    <div class="k-meta">수입검사 대기 {{ kpi.inc_pending }}건</div>
+  </a>
+  <a class="kpi qc" href="{% url 'quality:outgoing_list' %}">
+    <div class="k-label">이번 달 출하검사 불량률</div>
+    <div class="k-value">{% if kpi.defect_rate is not None %}{{ kpi.defect_rate }}<small>%</small>{% else %}-{% endif %}</div>
+    <div class="k-meta">검사수량 {{ kpi.insp_qty|intcomma }} EA</div>
+  </a>
+  <a class="kpi buy" href="{% url 'purchase:inj_receipt_list' %}">
+    <div class="k-label">사출 입고 대기</div>
+    <div class="k-value">{{ kpi.inj_waiting }}<small>건</small></div>
+    <div class="k-meta">입고대기 + 부분입고 발주</div>
+  </a>
+</div>
+
+<div class="row g-3">
+  {# ── 추이 차트 ── #}
+  <div class="col-xl-7">
+    <div class="dash-card">
+      <div class="dc-head"><h6>최근 14일 생산완료 · 출하 수량</h6></div>
+      <div class="dc-body"><div class="chart-wrap"><canvas id="trendChart"></canvas></div></div>
+    </div>
+  </div>
+
+  {# ── 최근 출하 ── #}
+  <div class="col-xl-5">
+    <div class="dash-card">
+      <div class="dc-head"><h6>최근 출하</h6><a href="{% url 'sales:shipment_list' %}">전체보기 ›</a></div>
+      {% if recent_shipments %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead><tr><th>출하일</th><th>출하 LOT</th><th>출하처</th><th>품명</th><th class="text-end">수량</th></tr></thead>
+          <tbody>
+          {% for s in recent_shipments %}
+            <tr>
+              <td>{{ s.ship_date|date:"m-d" }}</td>
+              <td class="mono">{{ s.sh_lot }}</td>
+              <td>{{ s.customer.name }}</td>
+              <td>{{ s.product_name|default:"-" }}</td>
+              <td class="text-end">{{ s.total_qty|intcomma }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="dash-empty">출하 내역이 없습니다.</div>{% endif %}
+    </div>
+  </div>
+
+  {# ── 납기 지연/임박 수주 ── #}
+  <div class="col-xl-6">
+    <div class="dash-card">
+      <div class="dc-head"><h6>납기 지연 · 임박 수주 ({{ due_soon_days }}일 이내)</h6><a href="{% url 'sales:order_list' %}">전체보기 ›</a></div>
+      {% if due_items %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead><tr><th>납기</th><th>고객사</th><th>제품</th><th class="text-end">수량</th><th>상태</th></tr></thead>
+          <tbody>
+          {% for it in due_items %}
+            <tr>
+              <td class="{% if it.delivery_date < today %}text-danger fw-bold{% endif %}">
+                {{ it.delivery_date|date:"m-d" }}{% if it.delivery_date < today %} (지연){% elif it.delivery_date == today %} (오늘){% endif %}
+              </td>
+              <td>{{ it.order.customer.name }}</td>
+              <td>{{ it.product.name }}</td>
+              <td class="text-end">{{ it.quantity|intcomma }}</td>
+              <td>{{ it.status }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="dash-empty">납기가 임박한 미출고 수주가 없습니다.</div>{% endif %}
+    </div>
+  </div>
+
+  {# ── 진행 작업지시 ── #}
+  <div class="col-xl-6">
+    <div class="dash-card">
+      <div class="dc-head"><h6>진행 · 대기 작업지시</h6><a href="{% url 'production:orders:order_list' %}">전체보기 ›</a></div>
+      {% if wo_active %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead><tr><th>작업 LOT</th><th>고객사</th><th>제품</th><th class="text-end">지시수량</th><th>계획시작</th><th>상태</th></tr></thead>
+          <tbody>
+          {% for wo in wo_active %}
+            <tr>
+              <td class="mono">{{ wo.work_lot }}</td>
+              <td>{{ wo.customer.name }}</td>
+              <td>{{ wo.product.name }}</td>
+              <td class="text-end">{{ wo.order_qty|intcomma }}</td>
+              <td>{{ wo.planned_start|date:"m-d H:i"|default:"-" }}</td>
+              <td>
+                {% if wo.status == "진행중" %}<span class="status-badge status-prt">진행중</span>
+                {% else %}<span class="status-badge status-ng">대기</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="dash-empty">진행 중인 작업지시가 없습니다.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+{{ chart|json_script:"dash-chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'core/js/dashboard.js' %}"></script>
+{% endblock %}

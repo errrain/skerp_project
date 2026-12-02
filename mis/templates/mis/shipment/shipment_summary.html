@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <h4>출하 통계</h4>
+
+  <!-- 검색 영역 -->
+    <form method="get" class="erp-search">
+    {% include "partials/_date_range.html" with label="출하일" from_name="ship_date_from" from_val=ship_date_from to_name="ship_date_to" to_val=ship_date_to %}
+    <div class="es-item">
+      <label class="es-label" for="f_customer">고객사</label>
+      <input id="f_customer" type="text" name="customer" value="{{ customer|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    <div class="es-item">
+      <label class="es-label" for="f_program">프로그램</label>
+      <input id="f_program" type="text" name="program" value="{{ program|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    <div class="es-item">
+      <label class="es-label" for="f_product_name">품명</label>
+      <input id="f_product_name" type="text" name="product_name" value="{{ product_name|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    {% include "partials/_search_actions.html" with reset_url=request.path %}
+  </form>
+
+  <!-- 일자별 출하 수량 -->
+  <div class="card mb-3">
+    <div class="card-header py-2">일자별 출하 수량</div>
+    <div class="card-body py-2">
+      <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+        <thead>
+          <tr>
+            <th style="width:140px;">출하일</th>
+            <th class="text-end">총 출하 수량</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in daily_stats %}
+          <tr>
+            <td>{{ row.ship_date|date:"Y-m-d" }}</td>
+            <td class="text-end">{{ row.total_qty }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="2" class="text-center text-muted">
+              조회된 출하 데이터가 없습니다.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+</div>
+    </div>
+  </div>
+
+  <!-- 고객사별 출하 수량 -->
+  <div class="card mb-3">
+    <div class="card-header py-2">고객사별 출하 수량</div>
+    <div class="card-body py-2">
+      <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+        <thead>
+          <tr>
+            <th>고객사</th>
+            <th class="text-end">총 출하 수량</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in customer_stats %}
+          <tr>
+            <td>{{ row.customer__name }}</td>
+            <td class="text-end">{{ row.total_qty }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="2" class="text-center text-muted">
+              조회된 데이터가 없습니다.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

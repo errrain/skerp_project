@@ -1,66 +1,61 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load humanize %}
 {% block content %}
-<style>
-  .badge.status { font-size:.85rem; padding:.35rem .65rem; border-radius:9999px; font-weight:700; letter-spacing:.02em; }
-</style>
-<div class="d-flex justify-content-between align-items-center mb-3" style="font-size: 0.9rem;">
-  <h4 class="mb-0">사출 발주 목록</h4>
+<link rel="stylesheet" href="{% static 'injectionorder/css/order_list.css' %}">
+<div class="page-head">
+  <h5>사출 발주 목록</h5>
   <a href="{% url 'injectionorder:order_create' %}" class="btn btn-sm btn-success">+ 신규 발주 등록</a>
 </div>
 
-<form method="get" class="row g-2 mb-3 align-items-end border border-dark rounded p-3" style="background:#f8f9fa;">
+<form method="get" class="erp-search">
   <!-- 날짜 기본값: 이번달 1일~말일 자동 세팅 -->
-  <div class="col-auto">
-    <label class="form-label mb-1 small">발주일 From</label>
-    <input type="date" name="order_date_start"
+  <div class="es-item">
+      <span class="es-label">발주일</span>
+      <input type="date" name="order_date_start"
            value="{{ request.GET.order_date_start|default:order_date_start_default }}"
-           class="form-control form-control-sm">
-  </div>
-  <div class="col-auto">
-    <label class="form-label mb-1 small">발주일 To</label>
-    <input type="date" name="order_date_end"
+           class="form-control form-control-sm es-date">
+      <span class="es-sep">~</span>
+      <input type="date" name="order_date_end"
            value="{{ request.GET.order_date_end|default:order_date_end_default }}"
-           class="form-control form-control-sm">
-  </div>
-  <div class="col-auto">
-    <label class="form-label mb-1 small">입고예정일 From</label>
-    <input type="date" name="expected_date_start"
+           class="form-control form-control-sm es-date">
+    </div>
+  <div class="es-item">
+      <span class="es-label">입고예정일</span>
+      <input type="date" name="expected_date_start"
            value="{{ request.GET.expected_date_start|default:expected_date_start_default }}"
-           class="form-control form-control-sm">
-  </div>
-  <div class="col-auto">
-    <label class="form-label mb-1 small">입고예정일 To</label>
-    <input type="date" name="expected_date_end"
+           class="form-control form-control-sm es-date">
+      <span class="es-sep">~</span>
+      <input type="date" name="expected_date_end"
            value="{{ request.GET.expected_date_end|default:expected_date_end_default }}"
-           class="form-control form-control-sm">
-  </div>
+           class="form-control form-control-sm es-date">
+    </div>
 
-  <div class="col-auto">
-    <label class="form-label mb-1 small">발주처</label>
+  <div class="es-item">
+    <label class="es-label">발주처</label>
     <input type="text" name="vendor"
            value="{{ request.GET.vendor|default:'' }}"
-           class="form-control form-control-sm" placeholder="발주처">
+           class="form-control form-control-sm es-text" placeholder="발주처">
   </div>
-  <div class="col-auto">
-    <label class="form-label mb-1 small">품명</label>
+  <div class="es-item">
+    <label class="es-label">품명</label>
     <input type="text" name="product"
            value="{{ request.GET.product|default:'' }}"
-           class="form-control form-control-sm" placeholder="품명">
+           class="form-control form-control-sm es-text" placeholder="품명">
   </div>
 
-  <div class="col-auto">
-    <label class="form-label mb-1 small">발주상태</label>
-    <select name="order_status" class="form-select form-select-sm">
+  <div class="es-item">
+    <label class="es-label">발주상태</label>
+    <select name="order_status" class="form-select form-select-sm es-select">
       <option value="">전체</option>
       {% for code,label in order_status_choices %}
         <option value="{{ code }}" {% if request.GET.order_status == code %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
   </div>
-  <div class="col-auto">
-    <label class="form-label mb-1 small">진행상태</label>
-    <select name="flow_status" class="form-select form-select-sm">
+  <div class="es-item">
+    <label class="es-label">진행상태</label>
+    <select name="flow_status" class="form-select form-select-sm es-select">
       <option value="">전체</option>
       {% for code,label in flow_status_choices %}
         <option value="{{ code }}" {% if request.GET.flow_status == code %}selected{% endif %}>{{ label }}</option>
@@ -68,8 +63,8 @@
     </select>
   </div>
 
-  <div class="col-auto d-flex align-items-end gap-2">
-    <button type="submit" class="btn btn-sm btn-primary">검색</button>
+  {% include "partials/_search_actions.html" with reset_url=request.path %}
+  <div class="es-actions">
     <!-- 🟢 엑셀(CSV) 다운로드 (페이징 무관, 동일 검색조건 적용) -->
     <a class="btn btn-sm btn-outline-secondary"
        href="{% url 'injectionorder:order_export' %}{% if querystring %}?{{ querystring }}{% endif %}">
@@ -77,28 +72,29 @@
     </a>
   </div>
 </form>
-<table class="table table-striped table-bordered table-sm text-center align-middle" style="font-size:12px; border:1px solid #000;">
-  <thead class="table-light">
+<div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+  <thead>
     <tr>
-      <th class="fw-bold table-header">발주 LOT</th>
-      <th class="fw-bold table-header">발주처</th>
-      <th class="fw-bold table-header">발주일</th>
-      <th class="fw-bold table-header">품명</th>
-      <th class="fw-bold table-header">수량</th>
-      <th class="fw-bold table-header">입고 예정일</th>
+      <th>발주 LOT</th>
+      <th>발주처</th>
+      <th>발주일</th>
+      <th>품명</th>
+      <th>수량</th>
+      <th>입고 예정일</th>
       <!-- 상태 가시성 강화 -->
-      <th class="fw-bold table-header" >발주상태</th>
-      <th class="fw-bold table-header">진행상태</th>
-      <th class="fw-bold table-header">취소일시</th>
-      <th class="fw-bold table-header">취소자</th>
-      <th class="fw-bold table-header">배송등록시각</th>
-      <th class="fw-bold table-header">등록일시</th>
-      <th class="fw-bold table-header">등록자</th>
-      <th class="fw-bold table-header">수정일시</th>
-      <th class="fw-bold table-header">수정자</th>
-      <th class="fw-bold table-header">단가</th>
-      <th class="fw-bold table-header">합계금액</th>
-      <th class="fw-bold table-header">관리</th>
+      <th>발주상태</th>
+      <th>진행상태</th>
+      <th>취소일시</th>
+      <th>취소자</th>
+      <th>배송등록시각</th>
+      <th>등록일시</th>
+      <th>등록자</th>
+      <th>수정일시</th>
+      <th>수정자</th>
+      <th>단가</th>
+      <th>합계금액</th>
+      <th>관리</th>
     </tr>
   </thead>
   <tbody>
@@ -183,52 +179,9 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 <!-- 🔎 페이징바: 페이지 수 1이어도 항상 노출 -->
-<nav aria-label="페이지네이션">
-  <ul class="pagination pagination-sm justify-content-center">
-
-    <!-- 처음 -->
-    <li class="page-item {% if page_obj.number == 1 %}disabled{% endif %}">
-      {% if page_obj.number == 1 %}
-        <span class="page-link">« 처음</span>
-      {% else %}
-        <a class="page-link" href="?page=1{% if querystring %}&{{ querystring }}{% endif %}">« 처음</a>
-      {% endif %}
-    </li>
-
-    <!-- 이전 -->
-    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
-      {% if page_obj.has_previous %}
-        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">‹ 이전</a>
-      {% else %}
-        <span class="page-link">‹ 이전</span>
-      {% endif %}
-    </li>
-
-    <!-- 현재/전체 -->
-    <li class="page-item active">
-      <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-    </li>
-
-    <!-- 다음 -->
-    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
-      {% if page_obj.has_next %}
-        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">다음 ›</a>
-      {% else %}
-        <span class="page-link">다음 ›</span>
-      {% endif %}
-    </li>
-
-    <!-- 끝 -->
-    <li class="page-item {% if page_obj.number == page_obj.paginator.num_pages %}disabled{% endif %}">
-      {% if page_obj.number == page_obj.paginator.num_pages %}
-        <span class="page-link">끝 »</span>
-      {% else %}
-        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if querystring %}&{{ querystring }}{% endif %}">끝 »</a>
-      {% endif %}
-    </li>
-  </ul>
-</nav>
+{% include "partials/_pagination.html" %}
 
 
 {% endblock %}

@@ -1,7 +1,10 @@
 # master/views.py
+from django.views.decorators.http import require_POST
+from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import CompanyInfo, Warehouse
 from .forms import CompanyInfoForm, WarehouseForm
+from core.utils import paginate
 
 
 def company_list(request):
@@ -29,6 +32,7 @@ def company_edit(request, pk):
         form = CompanyInfoForm(instance=company)
     return render(request, 'master/company_form.html', {'form': form})
 
+@require_POST
 def company_delete(request, pk):
     company = get_object_or_404(CompanyInfo, pk=pk)
     company.delete()
@@ -36,8 +40,12 @@ def company_delete(request, pk):
 
 # 📄 목록 조회
 def warehouse_list(request):
+    q = (request.GET.get('q') or '').strip()
     warehouses = Warehouse.objects.filter(is_deleted='N').order_by('warehouse_id')
-    return render(request, 'master/warehouse_list.html', {'warehouses': warehouses})
+    if q:
+        warehouses = warehouses.filter(Q(name__icontains=q) | Q(warehouse_id__icontains=q) | Q(description__icontains=q))
+    page_obj = paginate(request, warehouses)
+    return render(request, 'master/warehouse_list.html', {'warehouses': page_obj, 'page_obj': page_obj, 'q': q})
 
 # ➕ 신규 등록
 
@@ -73,6 +81,7 @@ def warehouse_edit(request, pk):
 
 
 # ❌ 삭제
+@require_POST
 def warehouse_delete(request, pk):
     warehouse = get_object_or_404(Warehouse, pk=pk)
     warehouse.is_deleted = 'Y'

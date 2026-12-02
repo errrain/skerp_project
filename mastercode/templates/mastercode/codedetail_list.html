@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3" style="font-size: 0.9rem;">
-    <h4 class="mb-0">코드상세 목록</h4>
+<div class="page-head">
+    <h5>코드상세 목록</h5>
     <div class="d-flex gap-1">
         <a href="{% url 'mastercode:codedetail_add' %}{% if group_id %}?group={{ group_id }}{% endif %}" class="btn btn-sm btn-primary">단건 등록</a>
         <a href="{% url 'mastercode:codedetail_bulk_add' %}{% if group_id %}?group={{ group_id }}{% endif %}" class="btn btn-sm btn-success">일괄 등록</a>
@@ -16,46 +16,45 @@
 </div>
 {% endif %}
 
-<form method="get" class="row g-2 mb-3 align-items-center">
-    <div class="col-auto">
-        <select name="group" class="form-select form-select-sm">
+<form method="get" class="erp-search">
+    <div class="es-item">
+        <select name="group" class="form-select form-select-sm es-select">
             <option value="">그룹 전체</option>
             {% for g in groups %}
                 <option value="{{ g.id }}" {% if group_id|default:'' == g.id|stringformat:"s" %}selected{% endif %}>{{ g.group_name }}</option>
             {% endfor %}
         </select>
     </div>
-    <div class="col-auto">
-        <input type="text" name="code" value="{{ code }}" class="form-control form-control-sm" placeholder="코드 검색">
+    <div class="es-item">
+        <input type="text" name="code" value="{{ code }}" class="form-control form-control-sm es-text" placeholder="코드 검색">
     </div>
-    <div class="col-auto">
-        <input type="text" name="name" value="{{ name }}" class="form-control form-control-sm" placeholder="코드명 검색">
+    <div class="es-item">
+        <input type="text" name="name" value="{{ name }}" class="form-control form-control-sm es-text" placeholder="코드명 검색">
     </div>
-    <div class="col-auto">
-        <select name="page_size" class="form-select form-select-sm" onchange="this.form.submit()">
+    <div class="es-item">
+        <select name="page_size" class="form-select form-select-sm es-select" onchange="this.form.submit()">
             <option value="5" {% if page_size == 5 %}selected{% endif %}>5개씩</option>
             <option value="10" {% if page_size == 10 %}selected{% endif %}>10개씩</option>
             <option value="20" {% if page_size == 20 %}selected{% endif %}>20개씩</option>
         </select>
     </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-sm btn-primary">검색</button>
-    </div>
+    {% include "partials/_search_actions.html" with reset_url=request.path %}
 </form>
 
-<table class="table table-striped table-bordered table-sm text-center align-middle" style="font-size: 12px; border: 1px solid #000000;">
+<div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
     <thead>
         <tr>
-            <th class="fw-bold table-header">코드그룹</th>
-            <th class="fw-bold table-header">코드</th>
-            <th class="fw-bold table-header">코드명</th>
-            <th class="fw-bold table-header">정렬</th>
-            <th class="fw-bold table-header">사용</th>
-            <th class="fw-bold table-header">수정</th>
-            <th class="fw-bold table-header">삭제</th>
+            <th>코드그룹</th>
+            <th>코드</th>
+            <th>코드명</th>
+            <th>정렬</th>
+            <th>사용</th>
+            <th>수정</th>
+            <th>삭제</th>
         </tr>
     </thead>
-    <tbody style="background-color: #dcdcdc;">
+    <tbody>
         {% for detail in details %}
         <tr>
             <td>{{ detail.group.group_name }}</td>
@@ -67,8 +66,7 @@
                 <a href="{% url 'mastercode:codedetail_edit' detail.pk %}" class="btn btn-sm btn-warning">수정</a>
             </td>
             <td>
-                <a href="{% url 'mastercode:codedetail_delete' detail.pk %}" class="btn btn-sm btn-danger"
-                   onclick="return confirm('삭제하시겠습니까?');">삭제</a>
+                <form method="post" action="{% url 'mastercode:codedetail_delete' detail.pk %}" class="d-inline" onsubmit="return confirm('삭제하시겠습니까?');">{% csrf_token %}<button type="submit" class="btn btn-sm btn-danger">삭제</button></form>
             </td>
         </tr>
         {% empty %}
@@ -78,7 +76,8 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
-{% include 'pagination.html' %}
+{% include "partials/_pagination.html" %}
 
 {% endblock %}

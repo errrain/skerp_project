@@ -407,7 +407,7 @@ def order_create(request):
         if not form.is_valid():
             logger.warning("[작업지시 등록] 헤더 폼 검증 실패 | form=%s", form.errors)
             messages.error(request, "입력값을 다시 확인하세요.")
-            return redirect("orders:order_create")
+            return redirect("production:orders:order_create")
 
         base = form.save(commit=False)
         base.created_by = request.user  # 헤더 값 참고용
@@ -514,11 +514,11 @@ def order_create(request):
             _recalc_day_schedule(_to_local_date(first.planned_start))
             messages.success(request, f"작업지시 {len(created_ids)}건 등록 완료")
             logger.info("[작업지시 등록 성공] IDs=%s", created_ids)
-            return redirect("orders:order_list")
+            return redirect("production:orders:order_list")
 
         messages.warning(request, "저장할 유효한 라인이 없습니다.")
         logger.info("[작업지시 등록] 생성된 라인 없음")
-        return redirect("orders:order_create")
+        return redirect("production:orders:order_create")
 
     # ── GET 또는 검증 실패 시: 화면 렌더 ──
     form = locals().get("form") or WorkOrderForm()
@@ -615,7 +615,7 @@ def order_edit(request, pk):
 
             _recalc_day_schedule(_to_local_date(wo.planned_start))
             messages.success(request, f"작업지시서 {wo.work_lot} 수정 완료")
-            return redirect("orders:order_list")
+            return redirect("production:orders:order_list")
     else:
         form = WorkOrderForm(instance=work_order)
         formset = WorkOrderLineFormSet(instance=work_order, prefix="lines")
@@ -640,7 +640,7 @@ def order_delete(request, pk: int):
     o.soft_delete()
     _recalc_day_schedule(base_date)  # 삭제 후에도 일자 정렬 유지
     messages.success(request, f"[{o.work_lot}] 삭제(숨김) 완료")
-    return redirect("orders:order_list")
+    return redirect("production:orders:order_list")
 
 
 # ──────────────────────────────────────────────────────────────────────────────

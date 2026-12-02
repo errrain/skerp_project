@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from sales.waitsalse import views as waitsales_views
+from sales.waitsales import views as waitsales_views
 from sales.waitinspection import views as waitinspection_views
 from sales.shipment import views as shipment_views  # 새 디렉터리 가정
 

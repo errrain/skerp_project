@@ -1,7 +1,7 @@
 from django.db import models
 
 
-# ✅ 서경화학 기업정보
+# ✅ 기업정보
 class CompanyInfo(models.Model):
     biz_number = models.CharField('사업자번호', max_length=20)
 

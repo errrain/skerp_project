@@ -1,0 +1,272 @@
+/* quality/templates/quality/outgoing/outgoing_site_form.html 에서 분리 */
+  .card-slim{border:1px solid #333;}
+  .muted{color:#6c757d;}
+
+  .summary-box{
+    background:#000;
+    color:#fff;
+    border-radius:0.75rem;
+    padding:0.9rem 1.1rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.7rem 1.5rem;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .summary-item{
+    min-width:160px;
+  }
+  .summary-label{
+    font-size:0.85rem;
+    color:#ced4da;
+  }
+  .summary-value{
+    font-size:1.4rem;
+    font-weight:700;
+  }
+  .summary-value-large{
+    font-size:1.8rem;
+    font-weight:800;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.8rem 1.8rem;   /* 크기 ↑ */
+    border-radius: 999px;
+    border: 1px solid #fff;
+    font-size: 1.4rem;        /* 글씨 3배 정도 ↑ */
+    font-weight: 700;
+    min-width: 10rem;         /* 길이 확보 */
+  }
+
+  .status-pill--wait{
+    background:#ffe066;
+    color:#212529;
+    border-color:#ffd43b;
+    font-size:1.05rem;
+    min-width:5rem;
+    justify-content:center;
+  }
+  .status-pill--progress{
+    background:#69db7c;
+    color:#212529;
+    border-color:#51cf66;
+    font-size:1.05rem;
+    min-width:5rem;
+    justify-content:center;
+  }
+  .status-pill--done{
+    background:#4dabf7;
+    color:#fff;
+    border-color:#339af0;
+    font-size:1.05rem;
+    min-width:5rem;
+    justify-content:center;
+  }
+
+  .box-btn{
+    font-size:1rem;
+    padding:0.55rem 1.0rem;
+    border-radius:9999px;
+    font-weight:700;
+  }
+
+  .defect-card-title{
+    font-size:1.0rem;
+    font-weight:700;
+    margin-bottom:.4rem;
+  }
+
+   .defect-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:.35rem .4rem;
+    border-bottom:1px solid #eee;
+  }
+  .defect-row.compact-row{
+    padding:.25rem .3rem;
+  }
+  .defect-label{
+    flex:1 1 auto;
+    font-size:0.95rem;
+  }
+  .compact-row .defect-label{
+    font-size:0.88rem;
+  }
+
+  .defect-controls{
+    display:flex;
+    align-items:center;
+    gap:.25rem;          /* 🔽 간격 살짝 줄이기 (.4 → .25) */
+  }
+  .counter-btn{
+    width:2.0rem;        /* 🔽 2.4 → 2.0 */
+    height:2.0rem;
+    border-radius:9999px;
+    border:1px solid #adb5bd;
+    background:#fff;
+    font-size:1.2rem;    /* 🔽 글자도 살짝 축소 */
+    line-height:1.8rem;
+    text-align:center;
+    cursor:pointer;
+    user-select:none;
+  }
+  .counter-btn:active{
+    transform:scale(0.96);
+    background:#f1f3f5;
+  }
+  .counter-display{
+    min-width:2.8rem;    /* 🔽 3.5 → 2.8 */
+    max-width:3.0rem;    /* 🔹 너무 넓어지지 않게 상한도 설정 */
+    padding:0.1rem 0.25rem;
+    text-align:right;
+    font-size:0.95rem;   /* 🔽 조금 작게 */
+    font-weight:700;
+    border:1px solid #ced4da;
+    border-radius:0.45rem;
+    background:#fff;
+  }
+
+  /* input 에 적용될 때 모양 정리 */
+  input.counter-display{
+    /* 박스 테두리/배경은 .counter-display 공통 스타일 사용 */
+    outline:none;
+    pointer-events:auto;
+  }
+  input.counter-display[readonly]{
+    cursor:pointer;
+  }
+
+  @media (max-width:768px){
+    .summary-box{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+    .summary-item{
+      width:100%;
+    }
+  }
+
+  .numkeypad-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.35);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:1050;
+  }
+  .numkeypad-overlay.d-none{
+    display:none;
+  }
+  .numkeypad-panel{
+    background:#fff;
+    width:100%;
+    max-width:420px;
+    border-radius:1rem 1rem 0 0;
+    padding:1rem 1.25rem 1.25rem;
+    box-shadow:0 -4px 16px rgba(0,0,0,0.25);
+  }
+  .numkeypad-display{
+    font-size:1.4rem;
+    font-weight:700;
+    text-align:right;
+    padding:0.4rem 0.2rem 0.6rem;
+    border-bottom:1px solid #dee2e6;
+    margin-bottom:0.6rem;
+  }
+  .numkeypad-grid{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:0.4rem;
+  }
+  .numkey-btn{
+    padding:0.6rem 0;
+    font-size:1.25rem;
+    border-radius:0.75rem;
+    border:1px solid #ced4da;
+    background:#f8f9fa;
+  }
+  .numkey-btn:active{
+    background:#e9ecef;
+  }
+  .numkeypad-actions{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:0.6rem;
+  }
+
+  /* === 작업 LOT 헤더 카드(현장용 가독성 강화) === */
+  .lot-info-card{
+    background:#222;         /* 진한 배경 */
+    color:#fff;              /* 글자 흰색 */
+    border-radius:0.75rem;
+    border-color:#000;
+  }
+  .lot-info-label{
+    font-size:0.85rem;
+    opacity:0.8;
+  }
+  .lot-info-value{
+    font-size:1.2rem;        /* 값 크게 */
+    font-weight:700;
+    letter-spacing:0.02em;
+  }
+
+  @media (max-width:768px){
+    .lot-info-value{
+      font-size:1.1rem;
+    }
+  }
+
+  /* 상단 5개 수량/상태 배치 */
+.summary-row-top {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 160px; /* 마지막은 pill 폭 */
+  column-gap: 2rem;
+  row-gap: .25rem;
+  align-items: flex-end;
+}
+
+/* 상태 pill는 오른쪽 정렬 */
+.summary-item-status {
+  text-align: right;
+}
+
+/* 하단 검사일/보정입력 배치 */
+.summary-row-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-end;
+}
+
+.summary-bottom-item {
+  min-width: 220px;   /* 너무 붙지 않도록 최소 폭 */
+}
+.summary-row-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-end;
+}
+
+.summary-bottom-item {
+  min-width: 220px;
+}
+
+/* 버튼 블럭을 오른쪽 끝으로 밀기 */
+.summary-bottom-actions {
+  margin-left: auto;
+}
+/* 도금불량 / 사출불량 / 완성품 현황 안의 텍스트 크게 */
+.defect-card-title,
+.defect-row.compact-row .defect-label,
+.defect-row.compact-row .counter-display,
+#finishedProductList th,
+#finishedProductList td {
+  font-size: 0.9rem;          /* 기존이 0.85~0.9rem 정도였다면 약 2pt ↑ */
+}

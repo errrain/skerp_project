@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load widget_tweaks %}
 {% block content %}
 
@@ -40,10 +41,6 @@
     <a href="{% url 'qualityitems:item_list' %}" class="btn btn-sm btn-secondary">← 목록</a>
 </form>
 
-<style>
-    select.form-select-sm {
-        width: 150px;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'qualityitems/css/item_form.css' %}">
 
 {% endblock %}

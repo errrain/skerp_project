@@ -1,4 +1,5 @@
 # mastercode/views.py
+from django.views.decorators.http import require_POST
 from django.forms import modelformset_factory
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -61,6 +62,7 @@ def codegroup_edit(request, pk):
     return render(request, 'mastercode/codegroup_form.html', {'form': form})
 
 
+@require_POST
 def codegroup_delete(request, pk):
     group = get_object_or_404(CodeGroup, pk=pk)
     group.delete()
@@ -138,6 +140,7 @@ def codedetail_edit(request, pk):
     return render(request, 'mastercode/codedetail_form.html', {'form': form})
 
 
+@require_POST
 def codedetail_delete(request, pk):
     detail = get_object_or_404(CodeDetail, pk=pk)
     detail.delete()

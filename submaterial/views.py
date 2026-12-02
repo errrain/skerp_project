@@ -1,4 +1,5 @@
 # submaterial/views.py
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -54,6 +55,7 @@ def submaterial_edit(request, pk):
         form = SubmaterialForm(instance=item)
     return render(request, 'submaterial/submaterial_form.html', { 'form': form })
 
+@require_POST
 def submaterial_delete(request, pk):
     item = get_object_or_404(Submaterial, pk=pk)
     item.delete_yn = 'Y'

@@ -2,17 +2,17 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3" style="font-size: 0.9rem;">
-    <h4 class="mb-0">약품 투입일지</h4>
+<div class="page-head">
+    <h5>약품 투입일지</h5>
     <a href="{% url 'production:chemadd:chemadd_create' %}" class="btn btn-sm btn-success">
         + 신규등록
     </a>
 </div>
 
-<form method="get" class="row g-2 align-items-end mb-3" style="font-size: 0.85rem;">
-    <div class="col-auto">
-        <label class="form-label mb-1">공정</label>
-        <select name="process" class="form-select form-select-sm">
+<form method="get" class="erp-search">
+    <div class="es-item">
+        <label class="es-label">공정</label>
+        <select name="process" class="form-select form-select-sm es-select">
             <option value="">전체</option>
             {% for p in process_list %}
                 <option value="{{ p.id }}"
@@ -23,41 +23,40 @@
         </select>
     </div>
 
-    <div class="col-auto">
-        <label class="form-label mb-1">시작일</label>
+    <div class="es-item">
+        <label class="es-label">시작일</label>
         <input type="date"
                name="date_from"
                value="{{ date_from }}"
-               class="form-control form-control-sm">
+               class="form-control form-control-sm es-date">
     </div>
 
-    <div class="col-auto">
-        <label class="form-label mb-1">종료일</label>
+    <div class="es-item">
+        <label class="es-label">종료일</label>
         <input type="date"
                name="date_to"
                value="{{ date_to }}"
-               class="form-control form-control-sm">
+               class="form-control form-control-sm es-date">
     </div>
 
-    <div class="col-auto">
-        <label class="form-label mb-1">근무조</label>
-        <select name="shift" class="form-select form-select-sm">
+    <div class="es-item">
+        <label class="es-label">근무조</label>
+        <select name="shift" class="form-select form-select-sm es-select">
             <option value="">전체</option>
             <option value="DAY" {% if selected_shift == "DAY" %}selected{% endif %}>주간</option>
             <option value="NIGHT" {% if selected_shift == "NIGHT" %}selected{% endif %}>야간</option>
         </select>
     </div>
 
-    <div class="col-auto">
-        <button type="submit" class="btn btn-sm btn-primary">검색</button>
-        <a href="{% url 'production:chemadd:chemadd_list' %}" class="btn btn-sm btn-secondary">초기화</a>
-    </div>
+    {% url 'production:chemadd:chemadd_list' as reset_url %}
+    {% include "partials/_search_actions.html" with reset_url=reset_url %}
 </form>
 
 <div class="card" style="font-size: 0.85rem;">
     <div class="card-body p-2">
-        <table class="table table-sm table-bordered mb-0 align-middle">
-            <thead class="table-light">
+        <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+            <thead>
                 <tr class="text-center">
                     <th style="width: 60px;">No</th>
                     <th style="width: 120px;">약품투입 일자</th>
@@ -105,54 +104,12 @@
     {% endif %}
 </tbody>
         </table>
+</div>
     </div>
 </div>
 
 {% if page_obj.paginator.num_pages > 1 %}
-    <nav aria-label="Page navigation" class="mt-2">
-        <ul class="pagination pagination-sm justify-content-center mb-0">
-
-            {# 이전 페이지 #}
-            {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ page_obj.previous_page_number }}{% if selected_process %}&process={{ selected_process }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_shift %}&shift={{ selected_shift }}{% endif %}">
-                        ‹
-                    </a>
-                </li>
-            {% else %}
-                <li class="page-item disabled"><span class="page-link">‹</span></li>
-            {% endif %}
-
-            {# 페이지 번호 #}
-            {% for num in page_obj.paginator.page_range %}
-                {% if num == page_obj.number %}
-                    <li class="page-item active">
-                        <span class="page-link">{{ num }}</span>
-                    </li>
-                {% else %}
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="?page={{ num }}{% if selected_process %}&process={{ selected_process }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_shift %}&shift={{ selected_shift }}{% endif %}">
-                            {{ num }}
-                        </a>
-                    </li>
-                {% endif %}
-            {% endfor %}
-
-            {# 다음 페이지 #}
-            {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ page_obj.next_page_number }}{% if selected_process %}&process={{ selected_process }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_shift %}&shift={{ selected_shift }}{% endif %}">
-                        ›
-                    </a>
-                </li>
-            {% else %}
-                <li class="page-item disabled"><span class="page-link">›</span></li>
-            {% endif %}
-        </ul>
-    </nav>
+    {% include "partials/_pagination.html" %}
 {% endif %}
 
 {% endblock %}

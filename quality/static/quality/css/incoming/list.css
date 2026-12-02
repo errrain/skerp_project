@@ -1,0 +1,33 @@
+/* quality/templates/quality/incoming/list.html 에서 분리 */
+  /* 수입검사 상태 배지 - 사출 발주목록 스타일과 동일 톤 */
+  .status-badge { padding:.50rem .70rem; font-size:.80rem; line-height:1; }
+
+  .insp-badge{
+    display:inline-flex; align-items:center;
+    padding:.50rem .70rem;           /* ← status-badge와 동일 */
+    font-size:.80rem; line-height:1; /* ← status-badge와 동일 */
+    border-radius:9999px; border:1px solid transparent;
+    font-weight:700; white-space:nowrap;
+    vertical-align:middle;           /* 테이블 안 수직정렬 보정 */
+  }
+  .insp-badge::before{
+    content:""; width:.45rem; height:.45rem; border-radius:50%; display:inline-block;
+    margin-right:.35rem;
+  }
+  .insp-pass{  color:#198754; border-color:#198754; background:rgba(25,135,84,.08);  }
+  .insp-pass::before{  background:#198754;  }
+
+  .insp-fail{  color:#dc3545; border-color:#dc3545; background:rgba(220,53,69,.08);  }
+  .insp-fail::before{  background:#dc3545;  }
+
+  .insp-hold{  color:#0d6efd; border-color:#0d6efd; background:rgba(13,110,253,.08); }
+  .insp-hold::before{  background:#0d6efd; }
+
+  .insp-draft{ color:#6c757d; border-color:#6c757d; background:rgba(108,117,125,.10); }
+  .insp-draft::before{ background:#6c757d; }
+
+  .insp-none{  color:#495057; border-color:#adb5bd; background:rgba(173,181,189,.18); }
+  .insp-none::before{  background:#adb5bd; }
+
+  .insp-part{ color:#000; border-color:#ffcd39; background:#ffcd39;  }
+  .insp-part::before{ background:#b08900;}

@@ -1,0 +1,84 @@
+{# sales/templates/shipment/shipment_list.html #}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="page-head">
+    <h5>출하 목록</h5>
+  </div>
+
+  <!-- 🔍 검색/필터 영역 -->
+    <form method="get" class="erp-search">
+    {% include "partials/_date_range.html" with label="출하일" from_name="ship_date_from" from_val=ship_date_from to_name="ship_date_to" to_val=ship_date_to %}
+    <div class="es-item">
+      <label class="es-label" for="f_sh_lot">출하 LOT</label>
+      <input id="f_sh_lot" type="text" name="sh_lot" value="{{ sh_lot|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    <div class="es-item">
+      <label class="es-label" for="f_customer">고객사</label>
+      <input id="f_customer" type="text" name="customer" value="{{ customer|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    <div class="es-item">
+      <label class="es-label" for="f_program">프로그램</label>
+      <input id="f_program" type="text" name="program" value="{{ program|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    <div class="es-item">
+      <label class="es-label" for="f_product_name">품명</label>
+      <input id="f_product_name" type="text" name="product_name" value="{{ product_name|default_if_none:'' }}" class="form-control form-control-sm es-text">
+    </div>
+    {% url 'sales:shipment_list' as reset_url %}
+    {% include "partials/_search_actions.html" with reset_url=reset_url %}
+  </form>
+
+  <!-- 📋 출하 헤더 리스트 -->
+    <div class="mt-2 text-end">
+    <a href="{% url 'sales:shipment_create' %}" class="btn btn-primary btn-sm">
+      출하 등록
+    </a>
+  </div>
+  <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+    <thead>
+      <tr>
+        <th style="width: 140px;">출하 LOT</th>
+        <th style="width: 120px;">출하일</th>
+        <th style="width: 180px;">고객사</th>
+        <th style="width: 120px;">프로그램</th>
+        <th>품명</th>
+        <th style="width: 90px;" class="text-end">총 출하 수량</th>
+        <th style="width: 90px;">출고자</th>
+        <th>비고</th>
+        <th style="width: 90px;">관리</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in shipments %}
+      <tr>
+        <td>{{ s.sh_lot }}</td>
+        <td>{{ s.ship_date|date:"Y-m-d" }}</td>
+        <td>{{ s.customer.name }}</td>
+        <td>{{ s.program }}</td>
+        <td>{{ s.product_name }}</td>
+        <td class="text-end">{{ s.total_qty }}</td>
+        <td>{{ s.operator }}</td>
+        <td>{{ s.memo }}</td>
+        <td class="text-center">
+          <a href="{% url 'sales:shipment_detail' s.id %}"
+             class="btn btn-outline-primary btn-sm">
+            관리
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="9" class="text-center text-muted">
+          조회된 출하 데이터가 없습니다.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

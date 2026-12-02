@@ -1,0 +1,25 @@
+{% comment %}
+  공통 페이징. 사용법: include "partials/_pagination.html"
+  Django 5.1 내장 querystring 태그로 현재 검색조건을 그대로 유지합니다.
+{% endcomment %}
+{% if page_obj %}
+<nav aria-label="페이지 이동">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="{% querystring page=1 %}">« 처음</a></li>
+      <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">‹ 이전</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">« 처음</span></li>
+      <li class="page-item disabled"><span class="page-link">‹ 이전</span></li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">다음 ›</a></li>
+      <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.paginator.num_pages %}">끝 »</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">다음 ›</span></li>
+      <li class="page-item disabled"><span class="page-link">끝 »</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

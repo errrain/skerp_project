@@ -1,4 +1,5 @@
 #vendor/views.py
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Vendor
 from .forms import VendorForm
@@ -66,6 +67,7 @@ def vendor_edit(request, pk):
     return render(request, 'vendor/vendor_form.html', {'form': form})
 
 
+@require_POST
 def vendor_delete(request, pk):
     vendor = get_object_or_404(Vendor, pk=pk)
     vendor.delete()

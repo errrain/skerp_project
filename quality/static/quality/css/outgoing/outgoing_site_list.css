@@ -1,0 +1,52 @@
+/* quality/templates/quality/outgoing/outgoing_site_list.html 에서 분리 */
+  /* 현장용: 글자/버튼 크게, 터치 여유 확보 */
+
+  .site-header {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .site-sub {
+    font-size: 0.9rem;
+    color: #666;
+  }
+  .site-search label {
+    font-size: 0.9rem;
+    margin-bottom: .2rem;
+  }
+  .site-search input,
+  .site-search button {
+    font-size: 1rem;
+  }
+
+  .site-table {
+    font-size: 1rem;
+  }
+  .site-table thead th {
+    padding: 0.7rem 0.4rem;
+    text-align: center;
+    background: #000;
+    color: #fff;
+  }
+  .site-table tbody td {
+    padding: 0.6rem 0.4rem;
+    vertical-align: middle;
+  }
+
+  .btn-site {
+    font-size: 0.95rem;
+    padding: 0.35rem 0.8rem;
+  }
+
+  .insp-tag {
+    display:inline-block;
+    padding:.25rem .7rem;
+    border-radius:999px;
+    border:1px solid transparent;
+    font-size:.85rem;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .insp-tag-wait { background:#f8f9fa; border-color:#ced4da; color:#495057; }
+  .insp-tag-ing  { background:#fff3cd; border-color:#ffe69c; color:#664d03; }
+  .insp-tag-done { background:#d1e7dd; border-color:#badbcc; color:#0f5132; }
+  .insp-tag-rest { background:#e2e3e5; border-color:#d3d6d8; color:#41464b; }

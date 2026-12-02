@@ -1,0 +1,41 @@
+/* purchase/templates/purchase/unified/receipts/line_edit.html 에서 분리 */
+  /* ========== 공통 (list.html / candidates.html 과 동일) ========== */
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+  .ta-r{text-align:right} .ta-c{text-align:center}
+  .muted{color:#6c757d}
+
+  /* ========== 테이블 공통 ========== */
+  .tbl{font-size:12px; border:1px solid #000}
+  .tbl thead th{background:#f1f1f1; vertical-align:middle}
+  .tbl td,.tbl th{vertical-align:middle}
+  .tbl tbody tr.group-even{background:#f7f9fc}
+  .tbl tbody tr.group-odd{background:transparent}
+  .tbl.table-hover tbody tr.group-even:hover{background:#edf3ff}
+  .tbl.table-hover tbody tr.group-odd:hover{background:transparent}
+
+  .lot-badge{
+    display:inline-block;
+    padding:2px 6px;
+    border:1px solid #666;
+    border-radius:4px;
+    background:#fff;
+  }
+
+  .badge-status{
+    display:inline-block;
+    min-width:3rem;
+    padding:0.25rem 0.5rem;
+    font-size:.875rem;
+    line-height:1.5;
+    border-radius:.2rem;
+    text-align:center;
+  }
+
+  /* ========== 폼 공통 ========== */
+  .form-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grid{display:grid;gap:8px}
+  .grid.col-3{grid-template-columns:1fr 1fr 1fr}
+  .grid.col-4{grid-template-columns:1fr 1fr 1fr 1fr}
+  .table-sm td,.table-sm th{padding:.35rem .5rem;vertical-align:middle}
+  .w-qty{width:120px}
+  .w-lot{min-width:160px}

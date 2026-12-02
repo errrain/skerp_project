@@ -1,62 +1,11 @@
+{% load static %}
 {# partnerorder/templates/partnerorder/print_qr.html #}
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <title>QR 출력 · 배송상세 #{{ group.group_no }}</title>
-  <style>
-    :root{
-      --qr: 110px;       /* QR 한 변 */
-      --pad: 10px;       /* 카드 패딩 */
-      --gap: 12px;       /* 카드 사이 간격 */
-      --fs: 11px;        /* 기본 글자 크기 */
-      --radius: 8px;     /* 모서리 */
-    }
-    body{ margin:16px; font-family:system-ui, AppleSDGothicNeo, "맑은 고딕", sans-serif; }
-    h5{ margin:0 0 10px 0; font-size:14px; }
-    /* ✅ 3열 그리드 */
-    .sheet{
-      display:grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--gap);
-    }
-    .card{
-      display:grid;
-      grid-template-columns: 1fr var(--qr);
-      gap:10px;
-      align-items:center;
-      border:1px solid #333;
-      padding:var(--pad);
-      border-radius:var(--radius);
-      background:#fff;
-    }
-    .meta{ font-size:var(--fs); line-height:1.35; }
-    .meta > div{ padding:1px 0; border-bottom:1px dotted #bbb; }
-    .meta > div:last-child{ border-bottom:none; }
-    .card img{
-      width:var(--qr);
-      height:var(--qr);
-      justify-self:end;
-    }
-    @media print{
-      body{ margin:8mm; }
-      .sheet{ gap:10px; }
-      .card{ page-break-inside:avoid; }
-      @page { margin: 8mm; }
-    }
-
-    /* 제목+인쇄 버튼 바 */
-    .print-bar{
-      display:flex; justify-content:space-between; align-items:center;
-      margin:0 0 10px 0;
-    }
-    .btn-print{
-      border:1px solid #333; background:#fff; padding:4px 10px; border-radius:6px;
-      font-size:12px; cursor:pointer;
-    }
-    .btn-print:hover{ background:#f3f3f3; }
-    @media print{ .btn-print{ display:none; } }
-  </style>
+  <link rel="stylesheet" href="{% static 'partnerorder/css/print_qr.css' %}">
 </head>
 <body>
   <div class="print-bar">
@@ -91,8 +40,5 @@
     {% endfor %}
   </div>
 </body>
-<script>
-  // 팝업/새 창에서 자동 인쇄(필요시 지우셔도 됩니다)
-  //window.addEventListener('load', () => setTimeout(() => window.print(), 200));
-</script>
+<script src="{% static 'partnerorder/js/print_qr.js' %}"></script>
 </html>

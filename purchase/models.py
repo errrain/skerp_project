@@ -12,7 +12,7 @@ from django.core.exceptions import ValidationError
 from injectionorder.models import InjectionOrder
 from master.models import Warehouse
 from partnerorder.models import PartnerShipmentGroup
-from quality.inspections.models import IncomingInspectionDetail  # 실제 경로 확인 요망
+from quality.models import IncomingInspectionDetail  # 실제 경로 확인 요망
 from vendor.models import Vendor
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType

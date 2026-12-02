@@ -1,0 +1,5 @@
+/* purchase/templates/purchase/injection/receipts/list.html 에서 분리 */
+  /* 표시 전용 칩(버튼 모양) */
+  .btn-static { pointer-events:none; opacity:1!important; filter:none!important; font-weight:600; letter-spacing:.2px; }
+  .btn-static.btn-outline-secondary { background:#fff; }
+  .btn-chip { min-width:64px; text-align:center; } /* 불합격 폭 기준 통일 */
