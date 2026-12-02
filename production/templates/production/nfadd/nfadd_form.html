@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load widget_tweaks %}
 
 {% block content %}
@@ -104,30 +105,11 @@
     </div>
 
     <div class="d-flex justify-content-end mb-3" style="gap: 6px;">
-        <button type="submit" class="btn btn-sm btn-primary">저장</button>
+        <button type="submit" class="btn btn-sm btn-success">저장</button>
         <a href="{% url 'production:nfadd:nfadd_list' %}" class="btn btn-sm btn-secondary">목록</a>
     </div>
 </form>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const processSelect = document.querySelector('select[name="process"]');
-    if (!processSelect) return;
-
-    processSelect.addEventListener('change', function () {
-        const value = this.value;
-        const url = new URL(window.location.href);
-
-        if (value) {
-            url.searchParams.set('process', value);
-        } else {
-            url.searchParams.delete('process');
-        }
-
-        // 공정 변경 시 선택 공정 기준으로 라인 자동 생성 (chemadd와 동일 패턴)
-        window.location.href = url.toString();
-    });
-});
-</script>
+<script src="{% static 'production/js/nfadd/nfadd_form.js' %}"></script>
 
 {% endblock %}

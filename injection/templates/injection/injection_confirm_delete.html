@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+{% url 'injection:injection_list' as cancel_url %}
+{% include "partials/_confirm_delete.html" with obj=object title="사출품 삭제" cancel_url=cancel_url %}
+{% endblock %}

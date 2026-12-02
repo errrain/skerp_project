@@ -1,0 +1,124 @@
+/* ==========================================================================
+   SKERP 공통 화면 스타일
+   - base.html 에서 한 번만 불러옵니다. 각 템플릿에 <style> 을 복사하지 마세요.
+   - 구성: 페이지 헤더 / 검색바(.erp-search) / 툴바(.erp-toolbar) / 목록 테이블(.erp-table)
+   ========================================================================== */
+
+:root {
+  --erp-border: #ced4da;
+  --erp-search-bg: #f8f9fa;
+  --erp-head-bg: #343a40;     /* 상단 헤더바와 같은 색 */
+  --erp-head-fg: #ffffff;
+  --erp-group-bg: #f3f6fa;    /* LOT 그룹 교차 배경 */
+  --erp-hover-bg: #e7f0ff;
+  --erp-muted: #6c757d;
+}
+
+/* ---------- 공통 유틸 ---------- */
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- 페이지 헤더: [제목] ............ [버튼들] ---------- */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.page-head h5 { margin: 0; font-weight: 700; }
+.page-head .actions { display: flex; gap: 6px; }
+
+/* ---------- 검색바 ----------
+   <form method="get" class="erp-search">
+     <div class="es-item"><label class="es-label">품명</label><input class="form-control form-control-sm es-text"></div>
+     ...
+     <div class="es-actions">검색 / 초기화</div>
+   </form>
+*/
+.erp-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--erp-search-bg);
+  border: 1px solid var(--erp-border);
+  border-radius: .375rem;
+}
+.erp-search .es-item  { display: flex; align-items: center; gap: 6px; }
+.erp-search .es-label { margin: 0; font-size: 12px; font-weight: 700; color: #495057; white-space: nowrap; }
+.erp-search .es-sep   { color: var(--erp-muted); }
+.erp-search .es-date  { width: 135px; }
+.erp-search .es-text  { width: 160px; }
+.erp-search .es-select{ width: auto; min-width: 120px; }
+.erp-search .es-actions { margin-left: auto; display: flex; gap: 6px; }
+.erp-search .es-actions + .es-actions { margin-left: 0; }   /* 엑셀/등록 등 추가 버튼 묶음 */
+.erp-toolbar .es-actions { display: flex; gap: 6px; }
+
+/* ---------- 툴바 (일괄처리 등 검색 외 입력) ---------- */
+.erp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.erp-toolbar .es-item  { display: flex; align-items: center; gap: 6px; }
+.erp-toolbar .es-label { margin: 0; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* ---------- 목록 테이블 ----------
+   <table class="table table-sm table-bordered erp-table">
+   - 숫자 칸: <td class="num">
+   - LOT 그룹 교차색/병합: <tbody data-group-key="orderLot" data-merge=".lot-cell,.vendor-cell">
+     (static/js/erp.js 가 자동 처리)
+*/
+.erp-table {
+  font-size: 12px;
+  margin-bottom: 10px;
+  border-color: #adb5bd;
+}
+.erp-table > thead > tr > th {
+  background: var(--erp-head-bg);
+  color: var(--erp-head-fg);
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-color: #495057;
+}
+.erp-table > tbody > tr > td {
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;        /* 좁은 화면에서는 줄바꿈 대신 가로 스크롤(.table-responsive) */
+}
+.erp-table td.wrap  { white-space: normal; }   /* 긴 비고 등 줄바꿈이 필요한 칸만 */
+.erp-table td.num   { text-align: right; }
+.erp-table td.left  { text-align: left; }
+.erp-table td.empty { color: var(--erp-muted); padding: 24px 0; }
+
+/* Bootstrap 5.3 은 배경을 td 에 칠하므로 CSS 변수로 덮어씁니다 */
+.erp-table > tbody > tr.grp-even > * { --bs-table-bg-type: var(--erp-group-bg); }
+.erp-table > tbody > tr:hover > *    { --bs-table-bg-state: var(--erp-hover-bg); }
+.erp-table > tbody > tr.is-cancel > * { --bs-table-bg-type: #e9ecef; color: #868e96; }
+
+/* 표 안의 배지/버튼 크기 통일 */
+.erp-table .badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: .3em .7em;
+  border-radius: 999px;
+  min-width: 52px;
+}
+.erp-table .btn-sm {
+  padding: .1rem .45rem;
+  font-size: 11px;
+}
+.erp-table td.actions { white-space: nowrap; }
+.erp-table td.actions > * + * { margin-left: 4px; }
+.erp-table td.actions form { display: inline; }
+.erp-table .form-control-sm,
+.erp-table .form-select-sm { font-size: 12px; padding-top: .15rem; padding-bottom: .15rem; }
+.erp-table .form-select-sm { min-width: 130px; }
+.erp-table .form-control-sm { min-width: 90px; }

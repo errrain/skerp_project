@@ -1,5 +1,6 @@
 {# production/templates/production/finish/finish_list.html #}
 {% extends 'base.html' %}
+{% load static %}
 {% load humanize %}
 {% block content %}
 
@@ -25,19 +26,19 @@
   </div>
 </div>
 
-<table class="table table-striped table-bordered text-center align-middle"
-       style="font-size:16px; line-height:1.6; border:2px solid #000;">
-  <thead class="table-light">
+<div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+  <thead>
     <tr>
-      <th class="fw-bold table-header" style="width:3%;">NO</th>
-      <th class="fw-bold table-header" style="width:10%;">작업 LOT</th>
-      <th class="fw-bold table-header" style="width:20%;">품명</th>
-      <th class="fw-bold table-header" style="width:5%;">투입행거수</th>
-      <th class="fw-bold table-header" style="width:5%;">생산량</th>
-      <th class="fw-bold table-header" style="width:11%;">레킹 시작 시간</th>
-      <th class="fw-bold table-header" style="width:11%;">탈피 종료 시간</th>
-      <th class="fw-bold table-header" style="width:8%;">비고</th>
-      <th class="fw-bold table-header" style="width:12%;">관리</th>
+      <th  style="width:3%;">NO</th>
+      <th  style="width:10%;">작업 LOT</th>
+      <th  style="width:20%;">품명</th>
+      <th  style="width:5%;">투입행거수</th>
+      <th  style="width:5%;">생산량</th>
+      <th  style="width:11%;">레킹 시작 시간</th>
+      <th  style="width:11%;">탈피 종료 시간</th>
+      <th  style="width:8%;">비고</th>
+      <th  style="width:12%;">관리</th>
     </tr>
   </thead>
   <tbody>
@@ -101,6 +102,7 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 
 {# CSRF 토큰용 숨김 폼 (AJAX에서 사용) #}
 <form id="finishCsrfForm" method="post" style="display:none;">
@@ -177,129 +179,7 @@
   </div>
 </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  // ===== 공통 값 =====
-  const csrfToken =
-    document.querySelector("#finishCsrfForm [name=csrfmiddlewaretoken]")?.value || "";
-
-  const finishUrlTmpl       = "{% url 'production:finish:done' 0 %}";
-  const finishRevertUrlTmpl = "{% url 'production:finish:revert' 0 %}";
-  const finishPrintUrlTmpl  = "{% url 'production:finish:print' 0 %}";
-
-  // ===== 작업 종료(진행중 → 완료) 모달 =====
-  const finishModal     = document.getElementById("finishConfirmModal");
-  const finishProductEl = document.getElementById("finishModalProduct");
-  const finishOkBtn     = document.getElementById("finishConfirmOkBtn");
-
-  let currentOrderId = null;
-
-  // 진행중 버튼 클릭 → 완료 확인 모달 오픈
-  document.querySelectorAll(".btn-finish").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentOrderId = btn.dataset.orderId;
-      const productName = btn.dataset.productName || "";
-      finishProductEl.textContent = productName;
-
-      const bsModal = bootstrap.Modal.getOrCreateInstance(finishModal);
-      bsModal.show();
-    });
-  });
-
-  // 모달에서 "완료" 클릭 → /production/finish/done/<pk>/ POST
-  finishOkBtn.addEventListener("click", async () => {
-    if (!currentOrderId) return;
-
-    const url = finishUrlTmpl.replace("/0/", `/${currentOrderId}/`);
-
-    try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": csrfToken,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams(), // 보낼 데이터는 없음
-      });
-
-      if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        alert(data.msg || "작업 종료 처리 실패");
-        return;
-      }
-
-      bootstrap.Modal.getInstance(finishModal)?.hide();
-      location.reload();
-    } catch (e) {
-      console.error(e);
-      alert("작업 종료 처리 중 오류가 발생했습니다.");
-    }
-  });
-
-  // ===== 완료 취소(완료 → 진행중) 모달 =====
-  const finishRevertModal     = document.getElementById("finishRevertModal");
-  const finishRevertProductEl = document.getElementById("finishRevertModalProduct");
-  const finishRevertOkBtn     = document.getElementById("finishRevertOkBtn");
-
-  let currentRevertOrderId = null;
-
-  // 완료 버튼 클릭 → 완료 취소 모달 오픈
-  document.querySelectorAll(".btn-finish-revert").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentRevertOrderId = btn.dataset.orderId;
-      const productName = btn.dataset.productName || "";
-      finishRevertProductEl.textContent = productName;
-
-      const bsModal = bootstrap.Modal.getOrCreateInstance(finishRevertModal);
-      bsModal.show();
-    });
-  });
-
-  // 모달에서 "진행중으로 복귀" 클릭 → /production/finish/revert/<pk>/ POST
-  finishRevertOkBtn.addEventListener("click", async () => {
-    if (!currentRevertOrderId) return;
-
-    const url = finishRevertUrlTmpl.replace("/0/", `/${currentRevertOrderId}/`);
-
-    try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": csrfToken,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams(),
-      });
-
-      if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        alert(data.msg || "완료 취소 처리 실패");
-        return;
-      }
-
-      bootstrap.Modal.getInstance(finishRevertModal)?.hide();
-      location.reload();
-    } catch (e) {
-      console.error(e);
-      alert("완료 취소 처리 중 오류가 발생했습니다.");
-    }
-  });
-
-  // ===== 공정이동표 팝업 =====
-  document.querySelectorAll(".btn-print-sheet").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const orderId = btn.dataset.orderId;
-      if (!orderId) return;
-
-      const url = finishPrintUrlTmpl.replace("/0/", `/${orderId}/`);
-      window.open(
-        url,
-        "_blank",
-        "width=900,height=700,menubar=no,toolbar=no,location=no,status=no,scrollbars=yes"
-      );
-    });
-  });
-});
-</script>
+<script>window.PAGE_CFG = Object.assign(window.PAGE_CFG || {}, { done: "{% url 'production:finish:done' 0 %}", revert: "{% url 'production:finish:revert' 0 %}", print: "{% url 'production:finish:print' 0 %}" });</script>
+<script src="{% static 'production/js/finish/finish_list.js' %}"></script>
 
 {% endblock %}

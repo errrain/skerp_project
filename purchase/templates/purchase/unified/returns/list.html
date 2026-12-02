@@ -1,92 +1,76 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <title>반품 목록 (통합)</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 16px; }
-    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-    .tabs a { padding:6px 10px; border-radius:8px; text-decoration:none; border:1px solid #ddd; }
-    .tabs a.active { background:#111; color:#fff; border-color:#111; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; }
-    th, td { border-bottom:1px solid #eee; padding:8px 10px; }
-    th { text-align:left; background:#fafafa; }
-    .right { text-align:right; }
-    .muted { color:#777; }
-    .msg { background:#f0f7ff; border:1px solid #cfe2ff; padding:8px 10px; border-radius:8px; margin:8px 0; }
-    .filters, .addform { border:1px solid #eee; padding:10px; border-radius:10px; background:#fcfcfc; }
-    .pagination a, .pagination span { margin:0 4px; text-decoration:none; }
-  </style>
-</head>
-<body>
-  <h2>반품 목록 (통합)</h2>
+{% extends "base.html" %}
+{% block content %}
 
-  {% if messages %}
-    <div class="msg">
-      {% for m in messages %}{{ m }}<br>{% endfor %}
-    </div>
-  {% endif %}
-
+<div class="page-head">
+  <h5>반품 목록 (통합)</h5>
   {% with curcat=cat|default:"CHEM" %}
-  <div class="tabs">
-    <a href="{% url 'purchase:uni_return_list' %}?cat=CHEM" class="{% if curcat == 'CHEM' %}active{% endif %}">약품</a>
-    <a href="{% url 'purchase:uni_return_list' %}?cat=NF" class="{% if curcat == 'NF' %}active{% endif %}">비철</a>
-    <a href="{% url 'purchase:uni_return_list' %}?cat=SUP" class="{% if curcat == 'SUP' %}active{% endif %}">부자재</a>
+  <div class="btn-group btn-group-sm" role="group" aria-label="구분">
+    <a href="{% url 'purchase:uni_return_list' %}?cat=CHEM" class="btn {% if curcat == 'CHEM' %}btn-dark{% else %}btn-outline-secondary{% endif %}">약품</a>
+    <a href="{% url 'purchase:uni_return_list' %}?cat=NF" class="btn {% if curcat == 'NF' %}btn-dark{% else %}btn-outline-secondary{% endif %}">비철</a>
+    <a href="{% url 'purchase:uni_return_list' %}?cat=SUP" class="btn {% if curcat == 'SUP' %}btn-dark{% else %}btn-outline-secondary{% endif %}">부자재</a>
   </div>
   {% endwith %}
+</div>
 
-  <!-- 검색 필터 -->
-  <form method="get" class="filters">
-    <input type="hidden" name="cat" value="{{ cat }}">
-    <div class="row">
-      <label>LOT:
-        <input type="text" name="lot" value="{{ filter.lot|default_if_none:'' }}">
-      </label>
-      <label>출발창고ID:
-        <input type="text" name="from_warehouse_id" value="{{ filter.from_warehouse_id|default_if_none:'' }}">
-      </label>
-      <label>기간:
-        <input type="date" name="date_from" value="{{ filter.date_from|default_if_none:'' }}"> ~
-        <input type="date" name="date_to"   value="{{ filter.date_to|default_if_none:'' }}">
-      </label>
-      <button type="submit">검색</button>
-      <a href="{% url 'purchase:uni_return_list' %}?cat={{ cat }}">초기화</a>
-    </div>
-  </form>
+{% if messages %}
+  <div class="alert alert-info py-2 small">
+    {% for m in messages %}{{ m }}<br>{% endfor %}
+  </div>
+{% endif %}
 
-  <!-- 빠른 등록: 전량 반품 -->
-  <form method="post" action="{% url 'purchase:uni_return_add' %}" class="addform">
-    {% csrf_token %}
-    <input type="hidden" name="cat" value="{{ cat }}">
-    <div class="row">
-      <strong>반품 등록(전량)</strong>
-      <label>입고ID(receipt)
-        <input type="number" name="receipt_id" required placeholder="예: 101">
-      </label>
-      <label>일자
-        <input type="date" name="date" value="">
-      </label>
-      <label>사유코드(선택)
-        <input type="text" name="reason_code" placeholder="예: DEFECT / EXP / ETC">
-      </label>
-      <label>비고
-        <input type="text" name="remark" placeholder="선택">
-      </label>
-      <button type="submit">반품 등록</button>
-    </div>
-    <div class="muted">※ 현재 단계는 <strong>전량 반품</strong>만 허용합니다.</div>
-  </form>
+<!-- 검색 필터 -->
+<form method="get" class="erp-search">
+  <input type="hidden" name="cat" value="{{ cat }}">
+  {% include "partials/_date_range.html" with label="기간" from_name="date_from" from_val=filter.date_from to_name="date_to" to_val=filter.date_to %}
+  <div class="es-item">
+    <label class="es-label" for="f_lot">LOT</label>
+    <input id="f_lot" type="text" name="lot" class="form-control form-control-sm es-text" value="{{ filter.lot|default_if_none:'' }}">
+  </div>
+  <div class="es-item">
+    <label class="es-label" for="f_wh">출발창고ID</label>
+    <input id="f_wh" type="text" name="from_warehouse_id" class="form-control form-control-sm es-text" value="{{ filter.from_warehouse_id|default_if_none:'' }}">
+  </div>
+  {% url 'purchase:uni_return_list' as reset_base %}
+  {% include "partials/_search_actions.html" with reset_url=reset_base|add:"?cat="|add:cat %}
+</form>
 
-  <!-- 목록 -->
-  <table>
+<!-- 빠른 등록: 전량 반품 -->
+<form method="post" action="{% url 'purchase:uni_return_add' %}" class="erp-toolbar">
+  {% csrf_token %}
+  <input type="hidden" name="cat" value="{{ cat }}">
+  <strong class="small">반품 등록(전량)</strong>
+  <div class="es-item">
+    <label class="es-label" for="r_receipt">입고ID</label>
+    <input id="r_receipt" type="number" name="receipt_id" required placeholder="예: 101" class="form-control form-control-sm" style="width:110px">
+  </div>
+  <div class="es-item">
+    <label class="es-label" for="r_date">일자</label>
+    <input id="r_date" type="date" name="date" value="" class="form-control form-control-sm" style="width:135px">
+  </div>
+  <div class="es-item">
+    <label class="es-label" for="r_reason">사유코드</label>
+    <input id="r_reason" type="text" name="reason_code" placeholder="DEFECT / EXP / ETC" class="form-control form-control-sm" style="width:150px">
+  </div>
+  <div class="es-item">
+    <label class="es-label" for="r_remark">비고</label>
+    <input id="r_remark" type="text" name="remark" placeholder="선택" class="form-control form-control-sm" style="width:160px">
+  </div>
+  <div class="es-actions">
+    <button type="submit" class="btn btn-sm btn-success">반품 등록</button>
+  </div>
+  <span class="small text-muted">※ 현재 단계는 <strong>전량 반품</strong>만 허용합니다.</span>
+</form>
+
+<!-- 목록 -->
+<div class="table-responsive">
+  <table class="table table-sm table-bordered erp-table">
     <thead>
       <tr>
         <th>LOT</th>
         <th>일자</th>
         <th>입고LOT</th>
         <th>품목</th>
-        <th class="right">수량</th>
+        <th>수량</th>
         <th>출발창고</th>
         <th>사유코드</th>
       </tr>
@@ -94,35 +78,24 @@
     <tbody>
       {% for r in page_obj.object_list %}
       <tr>
-        <td>{{ r.receipt_lot }}</td>
-        <td>{{ r.date }}</td>
-        <td class="muted">{{ r.receipt.receipt_lot }}</td>
-        <td>
-          <div>{{ r.receipt.item_name_snapshot }}</div>
-          {% if r.receipt.spec_snapshot %}<div class="muted">{{ r.receipt.spec_snapshot }}</div>{% endif %}
+        <td class="mono">{{ r.receipt_lot }}</td>
+        <td>{{ r.date|date:"Y-m-d" }}</td>
+        <td class="mono text-muted">{{ r.receipt.receipt_lot }}</td>
+        <td class="left">
+          {{ r.receipt.item_name_snapshot }}
+          {% if r.receipt.spec_snapshot %}<span class="text-muted"> / {{ r.receipt.spec_snapshot }}</span>{% endif %}
         </td>
-        <td class="right">{{ r.qty }}</td>
+        <td class="num">{{ r.qty }}</td>
         <td>{{ r.from_warehouse }}</td>
         <td>{{ r.reason_code }}</td>
       </tr>
       {% empty %}
-      <tr><td colspan="7" class="muted">데이터가 없습니다.</td></tr>
+      <tr><td colspan="7" class="empty">데이터가 없습니다.</td></tr>
       {% endfor %}
     </tbody>
   </table>
+</div>
 
-  <!-- 페이지네이션 -->
-  <div class="pagination" style="margin-top:10px;">
-    {% if page_obj.has_previous %}
-      <a href="?page=1&cat={{ cat }}">« 처음</a>
-      <a href="?page={{ page_obj.previous_page_number }}&cat={{ cat }}">‹ 이전</a>
-    {% endif %}
-    <span>페이지 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}
-      <a href="?page={{ page_obj.next_page_number }}&cat={{ cat }}">다음 ›</a>
-      <a href="?page={{ page_obj.paginator.num_pages }}&cat={{ cat }}">마지막 »</a>
-    {% endif %}
-  </div>
+{% include "partials/_pagination.html" %}
 
-</body>
-</html>
+{% endblock %}

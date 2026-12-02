@@ -1,0 +1,160 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서경화학 ERP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/erp.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+<header>
+    <button class="toggle-sidebar-btn" onclick="toggleSidebar()">≡</button>
+    <h6 class="mb-0 ms-4">
+        <a href="{% url 'dashboard' %}" class="text-reset text-decoration-none">
+            서경화학 ERP 시스템
+        </a>
+    </h6>
+    <div>
+        {% if user.is_authenticated %}
+            <span>{{ user.username }}님</span>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-light ms-2">로그아웃</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">로그인</a>
+        {% endif %}
+    </div>
+</header>
+
+<div class="layout">
+    <aside id="sidebar">
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu1')">▶ 기초코드관리</div>
+            <ul class="menu-list" id="menu1">
+                <li><a href="{% url 'master:company_list' %}">서경화학기업정보</a></li>
+                <li><a href="{% url 'userinfo:user_list' %}">사용자정보</a></li>
+                <li><a href="{% url 'master:warehouse_list' %}">창고정보</a></li>
+                <li><a href="{% url 'vendor:vendor_list' %}">거래처정보</a></li>
+                <li><a href="#">단가정보</a></li>
+                <li><a href="{% url 'qualityitems:group_list' %}">품질관리항목</a></li>
+                <li><a href="{% url 'equipment:equipment_list' %}">생산설비</a></li>
+                <li><a href="{% url 'process:process_list' %}">공정정보</a></li>
+                <li><a href="{% url 'spec:spec_list' %}">제조사항</a></li>
+                <li><a href="{% url 'mastercode:codegroup_list' %}">코드관리</a></li>
+
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu2')">▶ 자원정보</div>
+            <ul class="menu-list" id="menu2">
+                <li><a href="{% url 'product:product_list' %}">제품정보</a></li>
+                <li><a href="{% url 'injection:injection_list' %}">사출품정보</a></li>
+                <li><a href="{% url 'chemical:chemical_list' %}">약품정보</a></li>
+                <li><a href="{% url 'nonferrous:nonferrous_list' %}">비철정보</a></li>
+                <li><a href="{% url 'submaterial:submaterial_list' %}">부자재정보</a></li>
+                <li><a href="{% url 'rack:rack_master_list' %}">랙정보</a></li>
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu3')">▶ 영업</div>
+            <ul class="menu-list" id="menu3">
+                <li><a href="{% url 'sales:order_list' %}">고객사 발주 관리</a></li>
+                <li><a href="{% url 'sales:waitinspection_list' %}">검사대기 재고</a></li>
+                <li><a href="{% url 'sales:product_stock_list' %}">재품 재고</a></li>
+                <li><a href="{% url 'sales:shipment_list' %}">출하 등록</a></li>
+                <li><a href="#">과부족 현황</a></li>
+                <li><a href="#">일일 매출 마감</a></li>
+                <li><a href="#">월간 매출 마감</a></li>
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu4')">▶ 구매</div>
+                <ul class="menu-list" id="menu4">
+                  <li><a href="{% url 'injectionorder:order_list' %}">사출 발주 관리</a></li>
+                  <li><a href="{% url 'purchase:inj_receipt_list' %}">사출 입고</a></li>
+                  <li><a href="{% url 'purchase:inj_issue_list' %}">사출 출고</a></li>
+
+                  <li><a href="{% url 'purchase:uni_order_list' %}?cat=CHEM">약품 발주</a></li>
+                  <li><a href="{% url 'purchase:uni_receipt_list' %}?cat=CHEM">약품 입고</a></li>
+                  <li><a href="{% url 'purchase:uni_issue_list' %}?cat=CHEM">약품 출고</a></li>
+
+                  <li><a href="{% url 'purchase:uni_order_list' %}?cat=NF">비철 발주</a></li>
+                  <li><a href="{% url 'purchase:uni_receipt_list' %}?cat=NF">비철 입고</a></li>
+                  <li><a href="{% url 'purchase:uni_issue_list' %}?cat=NF">비철 출고</a></li>
+
+                  <li><a href="{% url 'purchase:uni_order_list' %}?cat=SUP">부자재 발주</a></li>
+                  <li><a href="{% url 'purchase:uni_receipt_list' %}?cat=SUP">부자재 입고</a></li>
+                  <li><a href="{% url 'purchase:uni_issue_list' %}?cat=SUP">부자재 출고</a></li>
+
+                  <li><a href="#">일일 매입 마감</a></li>
+                  <li><a href="#">월감 매입 마감</a></li>
+                </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu5')">▶ 생산</div>
+            <ul class="menu-list" id="menu5">
+                <li><a href="{% url 'production:orders:order_list' %}">작업지시서 등록</a></li>
+                <li><a href="{% url 'production:exec:list' %}">생산진행 (현장용)</a></li>
+                <li><a href="{% url 'production:finish:list' %}">생산완료(현장용)</a></li>
+                <li><a href="{% url 'production:nfadd:nfadd_list' %}">비철 투입일지</a></li>
+                <li><a href="{% url 'production:chemadd:chemadd_list' %}">약품 투입일지</a></li>
+                <li><a href="{% url 'production:spares:part_list' %}">스페어파트</a></li>
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu6')">▶ 품질경영</div>
+            <ul class="menu-list" id="menu6">
+                <li><a href="{% url 'quality:incoming_list' %}">수입검사</a></li>
+                <li><a href="{% url 'quality:outgoing_list' %}">출하검사</a></li>
+                <li><a href="{% url 'quality:outgoing_site_list' %}">출하검사 (현장용)</a></li>
+                <li><a href="#">RTN</a></li>
+                <li><a href="#">고객사 클래임 관리</a></li>
+                <li><a href="#">불량이력관리</a></li>
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu7')">▶ 실험실</div>
+            <ul class="menu-list" id="menu7">
+                <li><a href="#">신뢰성_도금두께</a></li>
+                <li><a href="#">신뢰성_전위차</a></li>
+                <li><a href="#">신뢰성_단층</a></li>
+                <li><a href="#">신뢰성_미공수</a></li>
+                <li><a href="#">PV TEST</a></li>
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu8')">▶ 협력사</div>
+            <ul class="menu-list" id="menu8">
+                <li><a href="{% url 'partner:order_list' %}">협력사 발주 처리</a></li>
+            </ul>
+        </div>
+        <div class="menu-section">
+            <div class="menu-toggle" onclick="toggleMenu('menu9')">▶ 통계</div>
+            <ul class="menu-list" id="menu9">
+                <li><a href="{% url 'mis:lot_trace' %}">LOT 추적</a></li>
+                <li><a href="/mis/shipment/summary/">출하이력조회</a></li>
+                <li><a href="#">입고이력조회</a></li>
+                <li><a href="#">작업이력조회</a></li>
+                <li><a href="#">생산이력조회</a></li>
+                <li><a href="#">불량추이도</a></li>
+            </ul>
+        </div>
+    </aside>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<footer>
+    <small>&copy; 2025 서경화학. All Rights Reserved.</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/erp.js' %}"></script>
+<script src="{% static 'js/base.js' %}"></script>
+
+</body>
+</html>

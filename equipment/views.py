@@ -1,4 +1,5 @@
 
+from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Equipment, EquipmentHistory
@@ -79,6 +80,7 @@ def equipment_edit(request, pk):
         'histories': histories,
     })
 
+@require_POST
 def equipment_delete(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
     equipment.delete()

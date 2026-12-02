@@ -33,7 +33,7 @@ from master.models import Warehouse
 from injectionorder.models import FlowStatus, InjectionOrder
 from partnerorder.models import PartnerShipmentGroup, PartnerShipmentLine
 from purchase.models import InjectionReceipt, InjectionReceiptLine
-from quality.inspections.models import (
+from quality.models import (
     IncomingInspection,
     IncomingInspectionDetail,
     QCStatus,

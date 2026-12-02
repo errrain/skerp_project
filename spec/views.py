@@ -1,3 +1,4 @@
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Spec
 from .forms import SpecForm
@@ -40,6 +41,7 @@ def spec_edit(request, pk):
         form = SpecForm(instance=spec)
     return render(request, 'spec/spec_form.html', {'form': form, 'spec': spec})
 
+@require_POST
 def spec_delete(request, pk):
     spec = get_object_or_404(Spec, pk=pk)
     spec.delete()

@@ -1,4 +1,5 @@
 # sales/views.py
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.contrib import messages
@@ -9,6 +10,8 @@ from product.models import Product, ProductPrice
 from django.db.models import Q, Count, Sum
 from django.db import transaction
 from datetime import datetime
+
+from core.utils import paginate
 
 
 def order_create(request):
@@ -111,10 +114,12 @@ def order_list(request):
     if status:
         items = items.filter(status=status)
 
-    items = items.order_by('-order__order_date')
+    items = items.order_by('-order__order_date', '-id')
+    page_obj = paginate(request, items)
 
     return render(request, 'sales/order_list.html', {
-        'items': items,
+        'items': page_obj,
+        'page_obj': page_obj,
         'filter': {
             'customer': customer or '',
             'part': part or '',
@@ -162,6 +167,7 @@ def order_edit(request, pk):
         'order': order,
     })
 
+@require_POST
 def order_delete(request, pk):
     order = get_object_or_404(CustomerOrder, pk=pk)
     order.delete_yn = 'Y'

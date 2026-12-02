@@ -1,60 +1,9 @@
 {% extends "base.html" %}
+{% load static %}
 {% load humanize %}
 {% block content %}
 
-<style>
-  /* 현장용: 글자/버튼 크게, 터치 여유 확보 */
-
-  .site-header {
-    font-size: 1.4rem;
-    font-weight: 700;
-  }
-  .site-sub {
-    font-size: 0.9rem;
-    color: #666;
-  }
-  .site-search label {
-    font-size: 0.9rem;
-    margin-bottom: .2rem;
-  }
-  .site-search input,
-  .site-search button {
-    font-size: 1rem;
-  }
-
-  .site-table {
-    font-size: 1rem;
-  }
-  .site-table thead th {
-    padding: 0.7rem 0.4rem;
-    text-align: center;
-    background: #000;
-    color: #fff;
-  }
-  .site-table tbody td {
-    padding: 0.6rem 0.4rem;
-    vertical-align: middle;
-  }
-
-  .btn-site {
-    font-size: 0.95rem;
-    padding: 0.35rem 0.8rem;
-  }
-
-  .insp-tag {
-    display:inline-block;
-    padding:.25rem .7rem;
-    border-radius:999px;
-    border:1px solid transparent;
-    font-size:.85rem;
-    font-weight:600;
-    white-space:nowrap;
-  }
-  .insp-tag-wait { background:#f8f9fa; border-color:#ced4da; color:#495057; }
-  .insp-tag-ing  { background:#fff3cd; border-color:#ffe69c; color:#664d03; }
-  .insp-tag-done { background:#d1e7dd; border-color:#badbcc; color:#0f5132; }
-  .insp-tag-rest { background:#e2e3e5; border-color:#d3d6d8; color:#41464b; }
-</style>
+<link rel="stylesheet" href="{% static 'quality/css/outgoing/outgoing_site_list.css' %}">
 
 <div class="container-fluid">
 
@@ -81,24 +30,20 @@
   </div>
 
   <!-- 검색영역 -->
-  <form method="get" class="row g-2 mb-3 align-items-end site-search">
-    <div class="col-auto">
-      <label class="form-label mb-1">기준일(작업일)</label>
+  <form method="get" class="erp-search">
+    <div class="es-item">
+      <label class="es-label">기준일(작업일)</label>
       <input type="date"
              name="d"
-             class="form-control form-control-lg"
+             class="form-control form-control-sm es-date"
              value="{{ query_date|date:'Y-m-d' }}">
     </div>
-    <div class="col-auto">
-      <label class="form-label mb-1">&nbsp;</label>
-      <button type="submit" class="btn btn-primary btn-lg">
-        검색
-      </button>
-    </div>
+    {% include "partials/_search_actions.html" with reset_url=request.path %}
   </form>
 
   <!-- 목록 테이블 -->
-  <table class="table table-bordered site-table text-center">
+  <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table site-table">
     <thead>
       <tr>
         <th>작업 LOT</th>
@@ -251,6 +196,7 @@
       {% endfor %}
     </tbody>
   </table>
+</div>
 
 </div>
 

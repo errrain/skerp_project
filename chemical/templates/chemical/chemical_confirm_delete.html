@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+{% url 'chemical:chemical_list' as cancel_url %}
+{% include "partials/_confirm_delete.html" with obj=chemical title="약품 삭제" cancel_url=cancel_url %}
+{% endblock %}

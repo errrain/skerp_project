@@ -4,7 +4,7 @@ from django.db import models
 from django.utils import timezone
 from vendor.models import Vendor
 from product.models import Product
-from quality.inspections.models import FinishedBox
+from quality.models import FinishedBox
 
 USE_YN_CHOICES = [('Y', '사용'), ('N', '미사용')]
 DELETE_YN_CHOICES = [('Y', '삭제'), ('N', '정상')]

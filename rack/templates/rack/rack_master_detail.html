@@ -11,7 +11,8 @@
     <div class="row mt-3">
         <!-- ✅ 1단: Rack Master 정보 (입력폼) -->
         <div class="col-md-4">
-            <table class="table table-sm align-middle" style="font-size: 13px;">
+            <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
                 <tr><th class="text-dark">RackMasterID</th><td>{{ form.rack_master_id|add_class:"form-control form-control-sm" }}</td></tr>
                 <tr><th class="text-dark">품 명</th><td>{{ form.product_nm|add_class:"form-control form-control-sm" }}</td></tr>
                 <tr><th class="text-dark">품 번</th><td>{{ form.product_no|add_class:"form-control form-control-sm" }}</td></tr>
@@ -20,6 +21,7 @@
                 <tr><th class="text-dark">기본 한계 사용수</th><td>{{ form.max_count|add_class:"form-control form-control-sm" }}</td></tr>
                 <tr><th class="text-dark">사용 여부</th><td>{{ form.use_yn|add_class:"form-select form-select-sm" }}</td></tr>
             </table>
+</div>
 
             <button type="submit" class="btn btn-sm btn-success">저장</button>
         </div>
@@ -39,7 +41,8 @@
 
         <!-- ✅ 3단: 수량 요약표 -->
         <div class="col-md-4">
-            <table class="table table-bordered table-sm text-center" style="font-size: 13px;">
+            <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
                 <tr class="bg-warning-subtle text-dark fw-bold"><td colspan="2">전체 rack 수</td></tr>
                 <tr><td colspan="2">{{ rack.detail_rack_cnt }}</td></tr>
                 <tr class="bg-warning-subtle text-dark fw-bold">
@@ -51,6 +54,7 @@
                 </tr>
                 <tr><td>{{ rack.detail_rack_repair_cnt }}</td><td>{{ rack.detail_rack_dis_cnt }}</td></tr>
             </table>
+</div>
         </div>
     </div>
 </form>
@@ -61,8 +65,9 @@
     <a href="{% url 'rack:rack_detail_add' rack.rack_master_id %}" class="btn btn-sm btn-success">+ 하위 RACK 신규등록</a>
 </div>
 
-<table class="table table-bordered table-sm text-center align-middle" style="font-size: 12px;">
-    <thead class="table-light">
+<div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+    <thead>
         <tr>
             <th>Rack ID</th><th>상태</th><th>사용수</th><th>삭제여부</th><th>비고</th><th>관리</th>
         </tr>
@@ -85,5 +90,6 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 {% endblock %}

@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <h4>출하 상세</h4>
+
+  <!-- 🔹 출하 기본 정보 (마스터) -->
+  <div class="card mb-3">
+    <div class="card-header py-2">
+      출하 정보
+    </div>
+    <div class="card-body py-2">
+      <div class="row g-2 mb-2">
+        <div class="col-3">
+          <label class="form-label form-label-sm">출하 LOT</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 value="{{ shipment.sh_lot }}"
+                 readonly>
+        </div>
+        <div class="col-3">
+          <label class="form-label form-label-sm">출하일</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 value="{{ shipment.ship_date|date:'Y-m-d' }}"
+                 readonly>
+        </div>
+        <div class="col-3">
+          <label class="form-label form-label-sm">출고자</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 value="{{ shipment.operator }}"
+                 readonly>
+        </div>
+        <div class="col-3">
+          <label class="form-label form-label-sm">고객사</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 value="{{ shipment.customer.name }}"
+                 readonly>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-4">
+          <label class="form-label form-label-sm">프로그램</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 value="{{ shipment.program }}"
+                 readonly>
+        </div>
+        <div class="col-4">
+          <label class="form-label form-label-sm">품명</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 value="{{ shipment.product_name }}"
+                 readonly>
+        </div>
+        <div class="col-4">
+          <label class="form-label form-label-sm">총 출하 수량</label>
+          <input type="text"
+                 class="form-control form-control-sm text-end"
+                 value="{{ shipment.total_qty }}"
+                 readonly>
+        </div>
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label form-label-sm">비고</label>
+        <textarea class="form-control form-control-sm"
+                  rows="2"
+                  readonly>{{ shipment.memo }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔹 출하 C-LOT 목록 (라인) -->
+  <!-- 🔹 출하 C-LOT 목록 (라인 + LOT 추적) -->
+  <div class="card mb-3">
+    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+      <span>출하 LOT 목록</span>
+      <span class="text-muted small">
+        총 {{ lines|length }}건
+      </span>
+        <div>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="btn-add-line">
+            추가
+          </button>
+      </div>
+    </div>
+    <div class="card-body py-2">
+      <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+        <thead>
+          <tr>
+            <th style="width: 50px;" >No</th>
+            <th>프로그램</th>
+            <th>품명</th>
+            <th style="width: 80px;" class="text-end">수량</th>
+            <th style="width: 150px;">발주 LOT</th>
+            <th style="width: 220px;">입고 LOT (사출일)</th>
+            <th style="width: 150px;">생산 LOT</th>
+            <th style="width: 150px;">검사 LOT</th>
+            <th style="width: 120px;">검사자</th>
+            <th style="width: 70px;" >삭제</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+          {% with box=line.finished_box %}
+           <tr data-line-id="{{ line.id }}">
+            <td class="text-center">{{ forloop.counter }}</td>
+            <td>{{ box.program }}</td>
+            <td>{{ box.product_name }}</td>
+            <td class="text-end">
+              {{ line.quantity }}
+            </td>
+            <td>{{ box.order_lot }}</td>
+            <td>{{ box.in_lot }}</td>
+            <td>{{ box.work_lot }}</td>
+            <td>{{ box.inspect_lot }}</td>
+            <td>{{ box.inspector }}</td>
+            <td class="text-center">
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm btn-line-delete">
+                삭제
+              </button>
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted">
+              출하 라인이 없습니다.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+</div>
+    </div>
+  </div>
+
+  <!-- 🔹 하단 버튼 -->
+  <div class="d-flex justify-content-between mt-2">
+    <div>
+      <!-- 나중에 출하 취소 등 기능 자리 -->
+    </div>
+    <div>
+      <a href="{% url 'sales:shipment_list' %}" class="btn btn-secondary btn-sm">
+        목록
+      </a>
+      <button type="button" id="btn-shipment-update" class="btn btn-primary btn-sm">
+        수정
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔹 C-LOT 추가 모달 -->
+<!-- 🔹 C-LOT 추가 모달 (검색형) -->
+<div class="modal fade" id="addLineModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title">C-LOT 추가</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body py-2">
+        <!-- 검색 영역 -->
+        <form class="mb-2" id="add-search-form">
+          <div class="row g-2 align-items-center">
+            <div class="col-auto">
+              <label class="col-form-label col-form-label-sm">프로그램</label>
+            </div>
+            <div class="col-2">
+              <input type="text" id="search-program"
+                     class="form-control form-control-sm">
+            </div>
+
+            <div class="col-auto">
+              <label class="col-form-label col-form-label-sm">품명</label>
+            </div>
+            <div class="col-4">
+              <input type="text" id="search-product"
+                     class="form-control form-control-sm">
+            </div>
+
+            <div class="col-auto">
+              <label class="col-form-label col-form-label-sm">C-LOT</label>
+            </div>
+            <div class="col-3">
+              <input type="text" id="search-clot"
+                     class="form-control form-control-sm">
+            </div>
+
+            <div class="col-auto">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-search-clot">
+                조회
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 검색 결과 테이블 -->
+        <div class="table-responsive" style="max-height: 360px; overflow-y:auto;">
+          <table class="table table-sm table-bordered erp-table">
+            <thead>
+              <tr>
+                <th style="width:36px;" >
+                  <input type="checkbox" id="chk-all-add">
+                </th>
+                <th>프로그램</th>
+                <th>품명</th>
+                <th style="width:80px;" class="text-end">수량</th>
+                <th style="width:150px;">발주 LOT</th>
+                <th style="width:220px;">입고 LOT (사출일)</th>
+                <th style="width:150px;">생산 LOT</th>
+                <th style="width:150px;">C-LOT</th>
+                <th style="width:120px;">검사자</th>
+              </tr>
+            </thead>
+            <tbody id="add-result-body">
+              <tr>
+                <td colspan="9" class="text-center text-muted">
+                  조회 조건을 입력한 후 [조회] 버튼을 눌러 주세요.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-muted small mt-1">
+          ※ 이미 출하된 C-LOT 은 조회 대상에서 제외됩니다.
+        </div>
+      </div>
+
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+          닫기
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-clot-confirm">
+          선택 C-LOT 추가
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.PAGE_CFG = Object.assign(window.PAGE_CFG || {}, { shipmentId: {{ shipment.id }}, shipmentUpdate: "{% url 'sales:shipment_update' shipment.id %}", shipmentBoxSearch: "{% url 'sales:shipment_box_search' shipment.id %}", shipmentProgram: "{{ shipment.program|default:''|escapejs }}", shipmentProductName: "{{ shipment.product_name|default:''|escapejs }}" });</script>
+<script src="{% static 'sales/js/shipment/shipment_detail.js' %}"></script>
+
+{% endblock %}

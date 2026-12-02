@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+{% url 'nonferrous:nonferrous_list' as cancel_url %}
+{% include "partials/_confirm_delete.html" with obj=nonferrous title="비철 삭제" cancel_url=cancel_url %}
+{% endblock %}

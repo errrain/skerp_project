@@ -1,10 +1,17 @@
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import CustomUser
 from .forms import CustomUserForm
+from django.db.models import Q
+from core.utils import paginate
 
 def user_list(request):
+    q = (request.GET.get('q') or '').strip()
     users = CustomUser.objects.all().order_by('username')
-    return render(request, 'userinfo/user_list.html', {'users': users})
+    if q:
+        users = users.filter(Q(username__icontains=q) | Q(full_name__icontains=q) | Q(department__icontains=q))
+    page_obj = paginate(request, users)
+    return render(request, 'userinfo/user_list.html', {'users': page_obj, 'page_obj': page_obj, 'q': q})
 
 def user_create(request):
     if request.method == 'POST':
@@ -48,6 +55,7 @@ def user_edit(request, user_id):
 
     return render(request, 'userinfo/user_form.html', {'form': form})
 
+@require_POST
 def user_delete(request, pk):
     user = get_object_or_404(CustomUser, pk=pk)
     user.delete()

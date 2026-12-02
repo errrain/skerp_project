@@ -1,0 +1,9 @@
+{# 검색바 기간 입력: {% include "partials/_date_range.html" with label="발주일" from_name="date_from" from_val=... to_name="date_to" to_val=... %} #}
+<div class="es-item">
+  <span class="es-label">{{ label }}</span>
+  <input type="date" name="{{ from_name }}" value="{{ from_val|default_if_none:'' }}"
+         class="form-control form-control-sm es-date" aria-label="{{ label }} 시작">
+  <span class="es-sep">~</span>
+  <input type="date" name="{{ to_name }}" value="{{ to_val|default_if_none:'' }}"
+         class="form-control form-control-sm es-date" aria-label="{{ label }} 끝">
+</div>

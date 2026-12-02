@@ -3,8 +3,8 @@
 {% load humanize %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-<h4>비철 단가 정보</h4>
+<div class="page-head">
+<h5>비철 단가 정보</h5>
   <a href="{% url 'nonferrous:nonferrous_edit' nonferrous.pk %}" class="btn btn-sm btn-outline-primary">← 기본정보</a>
 </div>
 {% if latest_price %}
@@ -20,8 +20,9 @@
 <hr>
 
 <h6>단가 이력</h6>
-<table class="table table-bordered table-sm text-center align-middle small">
-    <thead class="table-light">
+<div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+    <thead>
         <tr>
             <th>번호</th>
             <th>단가</th>
@@ -42,6 +43,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <hr>
 

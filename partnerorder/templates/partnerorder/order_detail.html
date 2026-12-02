@@ -1,50 +1,17 @@
 {# partnerorder/templates/partnerorder/order_detail.html #}
 {% extends 'base.html' %}
+{% load static %}
 {% load humanize %}
 {% block content %}
 
-<style>
-  /* ===== ERP 공통 스타일(요약) ===== */
-  .erp-box{border:1px solid #000; padding:12px; border-radius:2px; background:#fff; margin-bottom:12px;}
-  .erp-title{font-size:20px; font-weight:700; margin:8px 0 12px;}
-  .erp-table{width:100%; border-collapse:collapse; font-size:11.4px; table-layout:fixed; line-height:1.2;}
-  .erp-table th,.erp-table td{border:1px solid #000; padding:4px 5px;}
-  .erp-table thead th{background:#f1f1f1; font-weight:700; text-align:center;}
-  .text-right{text-align:right;} .text-center{text-align:center;}
-  .btn-erp{border:1px solid #000; background:#efefef; padding:4px 10px; cursor:pointer; font-size:12px;}
-  .btn-erp-danger{background:#ffedf0; border-color:#c00; color:#c00;}
-  .btn-erp-primary{background:#4CAF50; border-color:#3c9b43; color:#fff;}
-  .btn-ghost{background:#fff;}
-  .small-muted{font-size:11px; color:#666;}
-  .badge-chip{display:inline-block; padding:2px 6px; border:1px solid #000; background:#fff;}
-  .status-badge{display:inline-block; padding:3px 8px; border:1px solid #000; border-radius:2px;}
-  .status-ng{background:#f8f9fa;}
-  .status-prt{background:#cfe2ff;}
-  .status-rcv{background:#cff4fc;}
-  .status-ret{background:#e2e3e5;}
-  .status-order{background:#e8f5e9;}
-  .status-order-cnl{background:#ffe3e3;}
-  .erp-inline-form { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-  .erp-inline-form input, .erp-inline-form button { height:28px; padding:2px 6px; font-size:12px; }
-  .input-group-slim{display:inline-flex; align-items:center; gap:4px;}
-  .input-group-slim > input{height:28px; padding:2px 6px; font-size:12px;}
-  .box-grid{display:flex; flex-wrap:wrap; gap:8px;}
-  .box-grid .box-item{display:inline-flex; align-items:center; gap:4px;}
-  .box-grid .box-item span{border:1px solid #000; padding:2px 6px; background:#fff; font-size:12px;}
-  .box-grid .box-item input{width:110px;}
-
-    /* ⛳ 취소 표시용 */
-  .erp-box.cancelled { background:#fff5f5; border-color:#e06666; }
-  .cancel-flag {
-    text-align:center; color:#d60000; font-weight:700; margin-top:6px;
-  }
-</style>
+<link rel="stylesheet" href="{% static 'partnerorder/css/order_detail.css' %}">
 
 <div class="erp-title">배송등록 ({{ order.order_lot }})</div>
 
 <!-- ===== 헤더 요약 ===== -->
 <div class="erp-box">
-  <table class="erp-table">
+  <div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
     <tbody>
       <tr>
         <th style="width:10%;">발주 LOT</th><td style="width:15%;">{{ order.order_lot }}</td>
@@ -83,6 +50,7 @@
       </tr>
     </tbody>
   </table>
+</div>
 </div>
 
 <!-- ===== 기존 배송상세 목록 ===== -->
@@ -171,70 +139,7 @@
   <a href="{% url 'partner:order_list' %}" class="btn-erp btn-ghost">목록</a>
 </div>
 
-<script>
-(function(){
-  const boxes = document.querySelector('#boxes');
-  const total = document.querySelector('#total');
-  const pkg = document.querySelector('#pkg');
-  const btnBuild = document.querySelector('#btn-build');
-
-  function recalc(){
-    let sum = 0;
-    boxes.querySelectorAll('input[type=number]').forEach(i=>{
-      const v = parseInt(i.value||'0',10);
-      if(!isNaN(v)) sum += v;
-    });
-    total.value = sum.toLocaleString();
-  }
-
-  function build(){
-    const n = Math.max(1, parseInt(pkg.value||'1',10));
-    boxes.innerHTML = '';
-    const baseNo = {{ groups|length|add:1 }};
-    for(let i=1;i<=n;i++){
-      const wrap = document.createElement('div');
-      wrap.className = 'box-item';
-      wrap.innerHTML = `
-        <span>${baseNo}-${i}</span>
-        <input type="number" min="1" name="box_qty_${i}" class="form-control form-control-sm" placeholder="수량 입력" oninput="this.value = this.value.replace(/[^0-9]/g,'');">
-      `;
-      boxes.appendChild(wrap);
-    }
-    boxes.querySelectorAll('input').forEach(i=> i.addEventListener('input', recalc));
-    recalc();
-  }
-
-  btnBuild.addEventListener('click', build);
-  build(); // 초기 1칸
-})();
-
-  function openQrPopup(url) {
-    // 팝업 크기/위치
-    const w = 980, h = 720;
-    const y = (window.top.outerHeight / 2) + window.top.screenY - (h / 2);
-    const x = (window.top.outerWidth  / 2) + window.top.screenX - (w / 2);
-    // 브라우저 UI 최소화
-    const feats = [
-      'popup=yes',
-      'toolbar=no',
-      'location=no',
-      'directories=no',
-      'status=no',
-      'menubar=no',
-      'scrollbars=yes',
-      'resizable=yes',
-      `width=${w}`,
-      `height=${h}`,
-      `top=${Math.max(0, Math.floor(y))}`,
-      `left=${Math.max(0, Math.floor(x))}`
-    ].join(',');
-    const win = window.open(url, 'qr_print_popup', feats);
-    if (win) {
-      win.focus();
-    } else {
-      alert('팝업이 차단되었습니다. 브라우저의 팝업 허용을 확인해주세요.');
-    }
-  }
-</script>
+<script>window.PAGE_CFG = Object.assign(window.PAGE_CFG || {}, { groups: {{ groups|length|add:1 }} });</script>
+<script src="{% static 'partnerorder/js/order_detail.js' %}"></script>
 
 {% endblock %}

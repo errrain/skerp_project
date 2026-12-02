@@ -8,6 +8,7 @@ from django.apps import apps
 from django.shortcuts import render
 from django.db.models import Q
 
+from core.utils import paginate
 from ..models import SalesShipment, SalesShipmentLine
 
 
@@ -53,10 +54,11 @@ def shipment_list(request):
         if dt_to:
             qs = qs.filter(ship_date__lte=dt_to)
 
-    shipments = qs
+    page_obj = paginate(request, qs)
 
     context = {
-        "shipments": shipments,
+        "shipments": page_obj,
+        "page_obj": page_obj,
         "sh_lot": sh_lot,
         "ship_date_from": ship_date_from,
         "ship_date_to": ship_date_to,
@@ -64,7 +66,7 @@ def shipment_list(request):
         "program": program,
         "product_name": product_name,
     }
-    return render(request, "shipment/shipment_list.html", context)
+    return render(request, "sales/shipment/shipment_list.html", context)
 
 def generate_sh_lot(ship_date):
     prefix = ship_date.strftime("SH%Y%m%d")
@@ -251,7 +253,7 @@ def shipment_create(request):
         "box_list": box_list,
         "current_user_name": current_user_name,  # ✅ 추가
     }
-    return render(request, "shipment/shipment_form.html", context)
+    return render(request, "sales/shipment/shipment_form.html", context)
 
 
 
@@ -384,14 +386,14 @@ def shipment_detail(request, pk):
         "shipment": shipment,
         "lines": lines,
     }
-    return render(request, "shipment/shipment_detail.html", context)
+    return render(request, "sales/shipment/shipment_detail.html", context)
 
 
 def order_match(request, shipment_id):
     """
     수주매칭 팝업 (임시)
     """
-    return render(request, "shipment/order_match.html", {})
+    return render(request, "sales/shipment/order_match.html", {})
 
 @require_POST
 def shipment_save(request):

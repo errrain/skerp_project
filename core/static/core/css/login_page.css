@@ -1,0 +1,22 @@
+/* core/templates/core/login_page.html 에서 분리 */
+        body {
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .ci-logo {
+            display: block;
+            margin: 0 auto 10px auto;
+            height: 160px;
+        }
+    

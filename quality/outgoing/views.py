@@ -16,7 +16,7 @@ from django.utils import timezone
 from production.models import WorkOrder
 from production.orders.views import _today_localdate, _day_range_for
 
-from quality.inspections.models import (
+from quality.models import (
     OutgoingInspection,
     OutgoingInspectionDefect,
     OutgoingDefectCode,

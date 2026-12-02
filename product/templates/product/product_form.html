@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load widget_tweaks %}
 
 {% block content %}
@@ -146,43 +147,6 @@
 </form>
 
 <!-- ✅ JavaScript -->
-<script>
-    let formIdx = {{ formset.total_form_count|default:0 }};
-
-    function addSubForm() {
-        const formset = document.getElementById("submaterial-formset");
-        const template = document.getElementById("submaterial-form-template");
-        const newForm = template.cloneNode(true);
-        newForm.classList.remove("d-none");
-        newForm.removeAttribute("id");
-
-        newForm.querySelectorAll("input, select").forEach(el => {
-            const name = el.getAttribute("name");
-            if (name) {
-                const newName = `productsubmaterial_set-${formIdx}-${name}`;
-                el.setAttribute("name", newName);
-                el.setAttribute("id", `id_${newName}`);
-                if (el.tagName === "SELECT") el.selectedIndex = 0;
-                if (el.type === "number") el.value = "";
-                if (el.type === "checkbox") el.checked = false;
-            }
-        });
-
-        document.getElementById("id_productsubmaterial_set-TOTAL_FORMS").value = ++formIdx;
-        formset.appendChild(newForm);
-    }
-
-    function removeSubForm(btn) {
-        const row = btn.closest(".submaterial-form");
-        const del = row.querySelector("input[type='checkbox']");
-        if (del) {
-            del.checked = true;
-            row.style.display = 'none';
-        } else {
-            row.remove();
-            formIdx--;
-            document.getElementById("id_productsubmaterial_set-TOTAL_FORMS").value = formIdx;
-        }
-    }
-</script>
+<script>window.PAGE_CFG = Object.assign(window.PAGE_CFG || {}, { formsetTotalFormCount: {{ formset.total_form_count|default:0 }} });</script>
+<script src="{% static 'product/js/product_form.js' %}"></script>
 {% endblock %}

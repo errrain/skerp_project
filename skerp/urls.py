@@ -31,16 +31,8 @@ urlpatterns = [
     path("mis/", include(("mis.urls", "mis"), namespace="mis")),  # 통계
 
     # ✅ 생산 등록
-    path("production/", include("production.urls")),
-
-    # ✅ 생산 > 작업지시(orders) 네임스페이스 등록
-    path(
-        "production/orders/",
-        include(("production.orders.urls", "orders"), namespace="orders"),
-    ),
+    path("production/", include("production.urls")),  # 하위: production:orders/exec/finish/...
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

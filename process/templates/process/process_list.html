@@ -3,26 +3,25 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3" style="font-size: 0.9rem;">
-    <h4 class="mb-0">공정관리</h4>
+<div class="page-head">
+    <h5>공정관리</h5>
     <a href="{% url 'process:process_add' %}" class="btn btn-sm btn-success">+ 신규등록</a>
 </div>
 
-<form method="get" class="row g-2 align-items-center mb-3">
-    <div class="col-auto">
+<form method="get" class="erp-search">
+    <div class="es-item">
         <input type="text"
                name="name"
                value="{{ search_name }}"
                placeholder="공정명"
-               class="form-control form-control-sm">
+               class="form-control form-control-sm es-text">
     </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-sm btn-primary">검색</button>
-    </div>
+    {% include "partials/_search_actions.html" with reset_url=request.path %}
 </form>
 
-<table class="table table-sm table-bordered align-middle" style="font-size: 0.85rem;">
-    <thead class="table-dark text-center">
+<div class="table-responsive">
+<table class="table table-sm table-bordered erp-table">
+    <thead>
         <tr>
             <th style="width: 60px;">순번</th>
             <th style="width: 160px;">공정명</th>
@@ -76,11 +75,7 @@
                    class="btn btn-sm btn-outline-warning text-dark">
                     수정
                 </a>
-                <a href="{% url 'process:process_delete' item.id %}"
-                   class="btn btn-sm btn-outline-danger text-dark"
-                   onclick="return confirm('정말 삭제하시겠습니까?');">
-                    삭제
-                </a>
+                <form method="post" action="{% url 'process:process_delete' item.id %}" class="d-inline" onsubmit="return confirm('정말 삭제하시겠습니까?');">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger text-dark">삭제</button></form>
             </td>
         </tr>
         {% empty %}
@@ -92,57 +87,11 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 {# ================== 페이징 영역 ================== #}
 {% if page_obj.has_other_pages %}
-<nav aria-label="Page navigation">
-    <ul class="pagination pagination-sm justify-content-center mb-0">
-
-        {# 이전 페이지 #}
-        {% if page_obj.has_previous %}
-            <li class="page-item">
-                <a class="page-link"
-                   href="?page={{ page_obj.previous_page_number }}{% if search_name %}&name={{ search_name|urlencode }}{% endif %}">
-                    ‹
-                </a>
-            </li>
-        {% else %}
-            <li class="page-item disabled">
-                <span class="page-link">‹</span>
-            </li>
-        {% endif %}
-
-        {# 페이지 번호들 (현재 기준 ±3 페이지만 노출) #}
-        {% for num in page_obj.paginator.page_range %}
-            {% if num == page_obj.number %}
-                <li class="page-item active">
-                    <span class="page-link">{{ num }}</span>
-                </li>
-            {% elif num >= page_obj.number|add:"-3" and num <= page_obj.number|add:"3" %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ num }}{% if search_name %}&name={{ search_name|urlencode }}{% endif %}">
-                        {{ num }}
-                    </a>
-                </li>
-            {% endif %}
-        {% endfor %}
-
-        {# 다음 페이지 #}
-        {% if page_obj.has_next %}
-            <li class="page-item">
-                <a class="page-link"
-                   href="?page={{ page_obj.next_page_number }}{% if search_name %}&name={{ search_name|urlencode }}{% endif %}">
-                    ›
-                </a>
-            </li>
-        {% else %}
-            <li class="page-item disabled">
-                <span class="page-link">›</span>
-            </li>
-        {% endif %}
-    </ul>
-</nav>
+{% include "partials/_pagination.html" %}
 {% endif %}
 
 {% endblock %}

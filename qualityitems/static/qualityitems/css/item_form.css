@@ -1,0 +1,4 @@
+/* qualityitems/templates/qualityitems/item_form.html 에서 분리 */
+    select.form-select-sm {
+        width: 150px;
+    }

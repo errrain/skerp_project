@@ -1,0 +1,3 @@
+/* purchase/templates/purchase/unified/orders/form.html 에서 분리 */
+  /* 선택된 행 은은한 녹색 하이라이트 */
+  #unified-items tr.selected { background-color:#e9f7ef; transition:background-color .15s ease-in-out; }

@@ -1,0 +1,122 @@
+/* templates/base.html 에서 분리 */
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-size: 14px;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background-color: #343a40;
+            color: white;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            position: relative;
+        }
+        .layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 50px);
+            position: relative;
+        }
+        aside {
+            width: 220px;
+            background-color: #212529;
+            color: white;
+            border-right: 1px solid #343a40;
+            padding: 10px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        aside.collapsed {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .menu-section {
+            margin-bottom: 10px;
+        }
+        .menu-toggle {
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            background-color: #495057;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+        }
+        .menu-list {
+            list-style: none;
+            padding-left: 10px;
+            display: none;
+        }
+        .menu-list.show {
+            display: block;
+        }
+        .menu-list li a {
+            display: block;
+            padding: 5px 10px;
+            margin: 2px 0;
+            background-color: #6c757d;
+            border-radius: 4px;
+            text-decoration: none;
+            color: white;
+        }
+        .menu-list li a:hover {
+            background-color: #5a6268;
+        }
+        .toggle-sidebar-btn {
+            position: absolute;
+            top: 8px;
+            left: 0;
+            background: #343a40;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            z-index: 1000;
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+        main {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        footer {
+            background-color: #f1f1f1;
+            padding: 6px 16px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .table-header {
+            background-color: #000000 !important;
+            color: #FFFFFF !important;
+            font-weight: bold !important;
+        }
+          /* 버튼처럼 보이는 배지 공통 */
+      .status-badge {
+        padding: .28rem .6rem;
+        border: 1px solid transparent;
+        border-radius: 999px; /* 둥근 알약형 */
+        font-weight: 600;
+        line-height: 1;
+      }
+      /* 발주상태 */
+      .status-order      { background:#e8f6ee; color:#198754; border-color:#198754; } /* NEW */
+      .status-order-cnl  { background:#fdecec; color:#dc3545; border-color:#dc3545; } /* CNL */
+      /* 진행상태 */
+      .status-ng  { background:#fff;     color:#6c757d; border-color:#6c757d; } /* 미입고(버튼 느낌) */
+      .status-rdy { background:#fff3cd;  color:#664d03; border-color:#ffec99; } /* 입고대기 */
+      .status-prt { background:#e7f1ff;  color:#0d6efd; border-color:#0d6efd; } /* 부분입고 */
+      .status-rcv { background:#cff4fc;  color:#055160; border-color:#53cde9; } /* 입고완료 */
+      .status-ret { background:#212529;  color:#fff;    border-color:#212529; } /* 반출 */
+    
