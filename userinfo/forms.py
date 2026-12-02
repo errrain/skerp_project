@@ -12,7 +12,7 @@ class CustomUserForm(forms.ModelForm):
     )
     # ✅ 추가 필드
     is_internal = forms.BooleanField(
-        label='서경화학 임직원',
+        label='내부 임직원',
         required=False,
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
     )
@@ -40,7 +40,7 @@ class CustomUserForm(forms.ModelForm):
             'status': '상태',
             'phone': '전화번호',
             'email': '이메일',
-            'is_internal': '서경화학 임직원',
+            'is_internal': '내부 임직원',
             'vendor': '거래처',
         }
 

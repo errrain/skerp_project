@@ -685,7 +685,7 @@ def order_print(request, order_id):
         # 회사 정보(없으면 템플릿 기본값 사용)
         "company_tel": "(062) 716-8264",
         "company_fax": "(062) 716-8267",
-        "company_logo_url": static("purchase/img/seokyung_logo.png"),
+        "company_logo_url": static("img/errrain_logo.svg"),
         # 현재 시각: USE_TZ 여부와 무관하게 안전
         "now": timezone.now(),
         "page_no": 1,

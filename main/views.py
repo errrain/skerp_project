@@ -4,7 +4,7 @@ from django.http import HttpResponse
 
 def index(request):
     content = {
-        'username':' 서경화학',
+        'username':'ERRRAIN 도금 MES',
         'age': '22',
         'hobby': ['3cr','유광','무광'],
     }

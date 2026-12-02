@@ -22,7 +22,7 @@ class CustomUser(AbstractUser):
     phone = models.CharField('전화번호', max_length=20, blank=True, null=True)
     email = models.EmailField('이메일', unique=True)
     last_login = models.DateTimeField('마지막 로그인', blank=True, null=True)
-    is_internal = models.BooleanField('서경화학 임직원', default=False)
+    is_internal = models.BooleanField('내부 임직원', default=False)
     vendor = models.ForeignKey(Vendor, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='거래처')
 
     def __str__(self):
